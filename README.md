@@ -7,6 +7,9 @@ Esta é uma demonstração estática e sanitizada do Car Wash. Ela roda no naveg
 - cópia estática da tela isolada de demonstração;
 - dados de exemplo gerados no navegador com prefixos `DEM`;
 - imagens de acervo/ilustrativas selecionadas para a demonstração;
+- roteiro manual com 35 verificações acessível pelo menu Testes; marcações e observações ficam separadas no armazenamento local do navegador;
 - nenhuma credencial, sessão, banco, histórico de execução ou configuração ativa foi incluída.
+
+A aba Testes é um checklist manual. Ela não executa pagamento, envio por WhatsApp ou qualquer integração externa. Use somente dados fictícios e limpe os registros locais criados durante uma rodada.
 
 O repositório oficial `car-wash` permanece privado e separado. Esta publicação não aponta produção nem altera o notebook.
