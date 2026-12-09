@@ -1,0 +1,62 @@
+/* Approved day-agenda organization. Existing forms and dialogs are untouched. */
+body[data-agenda-day-layout="on"] main > header { order: 0; }
+body[data-agenda-day-layout="on"] main > #agenda-tools { order: 1; }
+body[data-agenda-day-layout="on"] main > #metrics { order: 2; grid-template-columns: repeat(3,minmax(0,1fr)); }
+body[data-agenda-day-layout="on"] main > .toolbar { order: 3; margin: 14px 0; }
+body[data-agenda-day-layout="on"] main > #content { order: 4; }
+body[data-agenda-day-layout="on"] main > #calendar-notice { order: 5; margin-top: 18px; }
+body[data-agenda-day-layout="on"] main > header #receive,
+body[data-agenda-day-layout="on"] main > header #persistent-entry-open { display: none; }
+body[data-agenda-day-layout="on"] #agenda-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+body[data-agenda-day-layout="on"] .agenda-date-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:16px; background:#fff; border:1px solid #d6e3f0; border-radius:12px; }
+.agenda-day-caption { flex-basis:100%; margin:0 0 6px; font-size:17px; font-weight:650; color:#193747; }
+body[data-agenda-day-layout="on"] #agenda-tools > [data-new-booking] { align-self:start; min-height:48px; }
+body[data-agenda-day-layout="on"] #agenda-tools > details { grid-column:1/-1; }
+.agenda-day-extra { margin:10px 0; padding:12px 16px; background:#fff; border:1px solid #d6e3f0; border-radius:10px; }
+.agenda-day-extra > summary { min-height:30px; cursor:pointer; color:#0755b5; font-size:13px; font-weight:650; }
+.agenda-day-extra-fields { display:flex; flex-wrap:wrap; gap:12px; padding-top:12px; align-items:end; }
+.agenda-day-extra-fields > label { flex:1 1 180px; min-width:0; }
+.agenda-day-overview { background:#fff; border:1px solid #d6e3f0; border-radius:14px; padding:20px; margin-top:14px; }
+.agenda-day-overview > h2 { font-size:22px; margin:0 0 16px; }
+.agenda-day-tabs { display:flex; flex-wrap:wrap; gap:8px; }
+.agenda-day-tabs button { min-height:44px; font-size:13px; }
+.agenda-day-tabs [aria-pressed="true"] { color:#fff; background:#075bd8; border-color:#075bd8; }
+.agenda-day-result { font-size:12px; color:#506673; margin:14px 0; }
+.agenda-day-column-heads, .agenda-day-row { display:grid; grid-template-columns:80px minmax(120px,1.2fr) minmax(95px,.8fr) minmax(120px,1.1fr) minmax(120px,1fr) 100px; gap:14px; align-items:center; }
+.agenda-day-column-heads { padding:12px 8px; background:#f2f7f9; color:#506673; font-size:11px; font-weight:650; text-transform:uppercase; }
+.agenda-day-row { padding:14px 8px; border-bottom:1px solid #d6e3f0; }
+.agenda-day-row:last-child { border-bottom:0; }
+.agenda-day-cell { min-width:0; color:#193747; font-size:13px; overflow-wrap:anywhere; }
+.agenda-day-cell:first-child { font-size:19px; font-weight:650; }
+.agenda-day-cell h3 { font-size:15px; margin:0; }
+.agenda-day-cell-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.agenda-day-status { display:block; padding:9px; font-size:12px; border-radius:6px; background:#eaf3fa; color:#193747; }
+.agenda-day-status.booking-confirmed,.agenda-day-status.booking-completed { background:#e2f2e9; color:#176642; }
+.agenda-day-status.booking-scheduled { background:#fff3da; color:#785000; }
+.agenda-day-status.booking-in_service { background:#e2edff; color:#0755b5; }
+.agenda-day-status.booking-arrived { background:#e5f3f7; color:#176277; }
+.agenda-day-status.booking-cancelled,.agenda-day-status.booking-no_show { background:#f9e9e5; color:#813d2f; }
+.agenda-day-main-action button { width:100%; font-size:12px; min-height:44px; padding:10px; }
+.agenda-day-row-details { grid-column:1/-1; }
+.agenda-day-row-details > summary { cursor:pointer; color:#506673; font-size:12px; min-height:28px; }
+.agenda-day-row-details .booking-card { margin-top:12px; }
+.agenda-day-note { background:#eaf3fa; border-radius:8px; padding:14px; color:#315966; font-size:12px; line-height:1.5; }
+body[data-agenda-day-layout="on"] #metrics small { display:block; color:#506673; font-size:11px; margin-top:8px; line-height:1.5; }
+@media(max-width:1100px) {
+ .agenda-day-column-heads { display:none; }
+ .agenda-day-row { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+ .agenda-day-cell-label { display:block; position:static; width:auto; height:auto; margin:0 0 5px; clip-path:none; white-space:normal; font-size:10px; font-weight:500; color:#506673; }
+}
+@media(max-width:600px) {
+ body[data-agenda-day-layout="on"] #agenda-tools { grid-template-columns:1fr; }
+ body[data-agenda-day-layout="on"] #agenda-tools > [data-new-booking] { grid-row:1; width:100%; }
+ body[data-agenda-day-layout="on"] main > #metrics { grid-template-columns:1fr; }
+ body[data-agenda-day-layout="on"] .agenda-date-controls { padding:12px; }
+ body[data-agenda-day-layout="on"] .agenda-date-controls label { flex:1 1 100%; }
+ .agenda-day-row { grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px 0; }
+ .agenda-day-overview { padding:14px; }
+ .agenda-day-overview > h2 { font-size:19px; }
+ .agenda-day-extra-fields { flex-direction:column; align-items:stretch; }
+ .agenda-day-extra-fields > label { flex:auto; }
+ .agenda-day-old-metrics { grid-template-columns:1fr; }
+}

@@ -1,0 +1,105 @@
+/* Local DEMO navigation layout. No storage, API, payments or record mutation. */
+(function (root) {
+  'use strict';
+  const cards = Object.freeze([
+    ['operation', 'Pátio', 'Etapas dos veículos e fila de atendimento.', 'Abrir pátio'],
+    ['agenda', 'Agenda', 'Reservas, datas e horários da unidade.', 'Abrir agenda'],
+    ['history', 'Ordens de serviço', 'Consultar atendimentos, registros e fotos.', 'Consultar OS'],
+    ['reports', 'Indicadores', 'Resultados e comparações por período.', 'Ver indicadores'],
+    ['finance', 'Financeiro', 'Recebimentos, despesas e caixa separados.', 'Abrir financeiro'],
+    ['customers', 'Clientes e veículos', 'Contatos e histórico de visitas.', 'Consultar cadastros']
+  ].map(Object.freeze));
+  const descriptions = Object.freeze({
+    home: 'Comece pelo que precisa. Escolha uma área abaixo.',
+    operation: 'A operação do momento tem uma área própria.',
+    queue: 'Consulte espera, prioridades e estimativas.',
+    agenda: 'Reservas e horários da unidade.',
+    history: 'Consulte ordens de serviço, registros e fotos.',
+    reports: 'Os resultados ficam juntos, fora da tela inicial.',
+    finance: 'Recebimentos, despesas e conferência de caixa.',
+    customers: 'Contatos, veículos e histórico de visitas.',
+    settings: 'Dados e configurações da unidade.'
+  });
+  function homeHtml() {
+    return '<h2 class="dashboard-hub-title">Escolha uma área</h2><div class="dashboard-hub-grid">' + cards.map((card, index) =>
+      '<button type="button" class="dashboard-area" data-view="' + card[0] + '">' +
+      '<span class="dashboard-area-number" aria-hidden="true">0' + (index + 1) + '</span>' +
+      '<strong>' + card[1] + '</strong><span>' + card[2] + '</span>' +
+      '<span class="dashboard-area-link">' + card[3] + '<span aria-hidden="true">›</span></span></button>'
+    ).join('') + '</div><p class="dashboard-hub-note">Uma área por assunto. Gráficos, valores e listas detalhadas ficam nas abas correspondentes.</p>';
+  }
+  function operationCounts(orders) {
+    if (!Array.isArray(orders)) return null;
+    const allowed = ['aguardando', 'lavagem', 'acabamento', 'qualidade', 'pronto', 'entregue'];
+    if (orders.some(order => !order || typeof order !== 'object' || !allowed.includes(order.status))) return null;
+    return {
+      active: orders.filter(order => order.status !== 'entregue').length,
+      waiting: orders.filter(order => order.status === 'aguardando').length,
+      ready: orders.filter(order => order.status === 'pronto').length
+    };
+  }
+  let toolsOpen = false;
+  function syncView(view, doc) {
+    const tools = doc.querySelector('#dashboard-patio-consultations');
+    if (tools) toolsOpen = tools.open;
+    doc.body.dataset.dashboardView = view;
+    const home = view === 'home';
+    const hub = doc.querySelector('#dashboard-home-hub');
+    if (hub) hub.hidden = !home;
+    for (const selector of ['#content', '.toolbar']) {
+      const node = doc.querySelector(selector); if (node) node.hidden = home;
+    }
+    const description = doc.querySelector('main > header > div > p');
+    if (description && descriptions[view]) description.textContent = descriptions[view];
+    const selectedView = view === 'unit-setup' ? 'settings' : view;
+    doc.querySelectorAll('aside nav button[data-view]').forEach(button => {
+      const selected = button.dataset.view === selectedView;
+      button.classList.toggle('selected', selected);
+      if (selected) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+    });
+    const more = doc.querySelector('#mobile-more');
+    if (more) {
+      const selected = !['home', 'operation', 'agenda', 'reports'].includes(view);
+      more.classList.toggle('selected', selected);
+      if (selected) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
+    }
+  }
+  function renderHome(doc) {
+    const hub = doc.querySelector('#dashboard-home-hub');
+    if (hub && hub.dataset.ready !== 'true') { hub.innerHTML = homeHtml(); hub.dataset.ready = 'true'; }
+    for (const selector of ['#metrics', '#agenda-tools', '#finance-tabs', '#finance-tools', '#expense-tools', '#cash-tools', '#customer-tools', '#contact-tools', '#report-tools', '#history-tools', '#operation-summary', '#overview-dashboard', '#operation-filters', '.stage-filter', '#search', '#calendar-notice']) {
+      const node = doc.querySelector(selector); if (node) node.hidden = true;
+    }
+    const receive = doc.querySelector('#receive'); if (receive) receive.hidden = false;
+    const title = doc.querySelector('#title'); if (title) title.textContent = 'Início';
+  }
+  function arrangeOperation(doc, orders) {
+    const counts = operationCounts(orders), metrics = doc.querySelector('#metrics');
+    if (metrics) metrics.innerHTML = counts ? [
+      ['Em operação', counts.active, 'Inclui os prontos para retirada.'],
+      ['Aguardando', counts.waiting, 'Ainda não começou o serviço.'],
+      ['Pronto para retirada', counts.ready, 'A entrega exige conferência.']
+    ].map(row => '<div class="metric"><span>' + row[0] + '</span><strong>' + row[1] + '</strong><small>' + row[2] + '</small></div>').join('') : '<p role="status">Contagens não determinadas. Confira os dados do pátio.</p>';
+    const overview = doc.querySelector('#overview-dashboard .overview-grid');
+    if (overview && overview.children.length === 2) {
+      const receipts = overview.children[1];
+      receipts.hidden = true;
+      const link = doc.createElement('p');
+      link.className = 'dashboard-indicators-link';
+      link.innerHTML = 'Recebimentos e comparações por período estão em Indicadores. <button type="button" data-view="reports">Ver indicadores</button>';
+      overview.append(link);
+    }
+    const summary = doc.querySelector('#operation-summary');
+    if (summary) {
+      const sections = [...summary.querySelectorAll(':scope > .reservation-review-entry')];
+      if (sections.length) {
+        const details = doc.createElement('details');
+        details.id = 'dashboard-patio-consultations';
+        details.className = 'dashboard-consultations'; details.open = toolsOpen;
+        const title = doc.createElement('summary'); title.textContent = 'Consultas e conferências do pátio';
+        details.append(title); sections.forEach(section => details.append(section)); summary.append(details);
+      }
+    }
+  }
+  root.CarWashDashboardTabs = Object.freeze({ cards, homeHtml, operationCounts, syncView, renderHome, arrangeOperation });
+})(globalThis);

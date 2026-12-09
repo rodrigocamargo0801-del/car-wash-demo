@@ -1,0 +1,226 @@
+/* Approved light identity, local DEMO candidate. Decorative art is AI-created.
+   Keep operational photographs, records, controls and status meaning intact. */
+:root {
+  color-scheme: light;
+  --brand: #075bd8;
+  --brand-hover: #0644a2;
+  --cyan: #08c0d8;
+  --brand-control: #075bd8;
+  --brand-control-ink: #fff;
+  --ink: #193747;
+  --muted: #506673;
+  --line: #ccdce3;
+  --surface: #fff;
+  --page: #f2f7f9;
+  --chrome: #eef6f8;
+  color: var(--ink);
+  background: var(--page);
+}
+body { background: var(--page); }
+body > aside {
+  background: linear-gradient(180deg, #fff, #eef7f9);
+  border-right: 1px solid var(--line);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.brand, .brand .brand-copy, .brand .brand-copy b { color: #07566b; }
+.brand small, .aside-bottom, .aside-bottom small { color: var(--muted); }
+.brand .brand-preview-logo { filter: none; }
+.aside-bottom { position: static; margin-top: 26px; padding-top: 18px; border-color: var(--line); }
+aside nav button { background: transparent; color: #405e6b; }
+aside nav button:hover { background: #e2f2f6; color: #154b5f; }
+aside nav button.selected { background: #075bd8; color: #fff; box-shadow: none; }
+.app-topbar { background: #fff; border-color: var(--line); color: var(--ink); }
+.topbar-unit, .topbar-label, .topbar-date { color: #405e6b; }
+.connection-status, .connection-status[data-state=demo] { background: #e8f4f7; color: #315966; border-color: #9ec7d2; }
+.connection-status[data-state=online] { background: #e4f4ea; color: #215b3c; border-color: #91bca2; }
+.connection-status[data-state=offline], .connection-status[data-state=error] { background: #fff0e9; color: #863c27; border-color: #d4a596; }
+.connection-status[data-state=retry] { background: #fff5de; color: #735318; border-color: #ccb571; }
+
+/* The image is never used as an OS photograph. A separate, opaque copy panel
+   guarantees text contrast instead of depending on the pixels behind it. */
+main > header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  min-height: 290px;
+  padding: 30px;
+  margin: 0 0 22px;
+  overflow: hidden;
+  border: 1px solid #d0e4ec;
+  border-radius: 18px;
+  color: var(--ink);
+  background: #eaf5fa url("carwash-presentation-approved-v2.png") right center / cover no-repeat;
+  box-shadow: 0 6px 20px #254d6510;
+}
+main > header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #f5fafc 0%, #f5fafcf5 29%, #f5fafc80 48%, transparent 66%);
+  pointer-events: none;
+}
+main > header > div {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  z-index: 1;
+}
+main > header > div > * { width: fit-content; max-width: 47%; background: #f5fafc; }
+main > header .eyebrow { display: block; color: #006778; font-size: 10px; }
+main > header h1 { font-size: clamp(28px, 3vw, 38px); letter-spacing: -1px; margin: 10px 0; }
+main > header p { font-size: 14px; color: #405e6b; line-height: 1.6; margin-bottom: 18px; }
+main > header > button { position: relative; z-index: 1; font-size: 13px; }
+main > header #logout { background: #fff; color: #405e6b; border-color: #b6cfd9; }
+button, .card button { background: #fff; color: var(--ink); border-color: #b6cbd4; }
+button:hover, .card button:hover { background: #eaf5f8; border-color: #81adb9; }
+.primary, .card button.primary, header #receive, .finance-tabs .selected,
+.primary:hover, .card button.primary:hover, header #receive:hover {
+  background: #075bd8; color: #fff; border: 1px solid #075bd8; box-shadow: none;
+}
+.primary:hover, .card button.primary:hover, header #receive:hover { background: #0644a2; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible { outline: 3px solid #0644a2; outline-offset: 3px; }
+input, select, textarea { color-scheme: light; background: #fff; color: var(--ink); border-color: #b6cbd4; }
+header .eyebrow, .eyebrow { color: #006778; }
+.notice { background: #e8f4f7; border-color: #b7dce4; color: #315966; }
+.metric, .card, .overview-panel, .report-panel, .vehicle-record, .payment-row,
+.expense-row, .config-section, .operation-actions > div, dialog { background: #fff; color: var(--ink); border-color: var(--line); }
+.card .price { color: #006b79; }
+.vehicle-placeholder { background: #e6f5f7; color: #006b79; }
+.column h3 span, .panel-heading > span { background: #e5f0f3; color: #405e6b; }
+.bay.available { background: #edf7f8; color: #365d68; border-color: #bfdce2; }
+.bay.occupied { background: #fff; color: #193747; border-color: #9ac3cf; }
+.bay.occupied:hover { background: #eaf5f8; }
+.directory-note, .edit-details, .config-save, .vehicle-summary, #cash-calculation {
+  background: #edf7f8; color: #365d68;
+}
+.period-shortcuts .selected { background: #dff2f6; color: #005866; border-color: #9acbd5; }
+.upload { background: #eff9fa; color: #00616f; border-color: #70aeba; }
+.report-table th, .report-expense-summary > div { background: #edf4f7; }
+.week-bars { background: repeating-linear-gradient(to top, transparent 0, transparent 39px, #dce8ed 40px); }
+.unit-setup-entry, .unit-setup-notice { background: #edf7f8; color: #365d68; border-color: #b7d7de; }
+.unit-setup-card { background: #fff; border-color: var(--line); }
+.unit-setup-card h3, .unit-setup-card dd { color: var(--ink); }
+.unit-setup-card h3 span { color: #006b79; }
+.unit-setup-card dt, .unit-setup-card p, .unit-setup-card span,
+.unit-setup-state, .unit-setup-stamp, .unit-setup-foot { color: var(--muted); }
+.agenda-subviews button[aria-pressed="true"], .directory-tabs .selected,
+.skip-link { background: #075bd8; color: #fff; }
+.vg-screen-head { background: #eaf4f7; border-color: var(--line); }
+.vg-screen .vg-brand strong { color: #193747; }
+.vg-screen-head > small { color: #405e6b; }
+dialog::backdrop { background: #19374770; }
+footer { color: #506673; }
+
+@media (max-width: 900px) {
+  main > header { min-height: 280px; padding: 24px; }
+  main > header > div > * { max-width: 48%; }
+}
+@media (max-width: 600px) {
+  body > aside { background: #fff; border-color: var(--line); }
+  aside nav { background: #fff; border-top-color: var(--line); }
+  aside nav button { background: transparent; color: #405e6b; }
+  aside nav button.selected { background: #075bd8; color: #fff; }
+  .app-topbar { background: #edf6f8; }
+  main > header {
+    min-height: 0;
+    margin: 0 0 18px;
+    padding: 198px 18px 20px;
+    border-radius: 14px;
+    background-color: #fff;
+    background-size: auto 212px;
+    background-position: right top;
+    align-content: flex-start;
+  }
+  main > header::before { background: linear-gradient(180deg, transparent 140px, #fff 208px); }
+  main > header > div { width: 100%; flex-basis: 100%; }
+  main > header > div > * { max-width: 100%; background: #fff; }
+  main > header h1 { font-size: 29px; }
+  main > header p { font-size: 13px; margin-bottom: 8px; }
+  main > header #receive { padding: 12px; font-size: 13px; }
+  .notice { color: #315966; font-size: 12px; }
+  .operation-car-gallery figcaption { color: #506673; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main > header, main > header * { animation: none; transition: none; }
+}
+
+/* Blue and white controls requested for this local candidate. Status badges,
+   operational state and action labels keep their existing meaning. */
+.operation-car-gallery img {
+  height: auto; aspect-ratio: 1672 / 941; object-fit: contain;
+}
+button, .card button, main > header #logout,
+#detail .order-section-index button, #detail .order-back-top,
+#owner-consultation-dialog .consultation-topic-buttons button,
+#owner-consultation-dialog #consultation-back-question {
+  background: #fff; color: #0755b5; border-color: #0755b5;
+}
+button:hover, .card button:hover, main > header #logout:hover,
+#detail .order-section-index button:hover, #detail .order-back-top:hover,
+#owner-consultation-dialog .consultation-topic-buttons button:hover,
+#owner-consultation-dialog #consultation-back-question:hover {
+  background: #eaf2ff; color: #0644a2; border-color: #0644a2;
+}
+aside nav button { background: #fff; color: #0755b5; }
+aside nav button:hover { background: #eaf2ff; color: #0644a2; }
+.primary, .card button.primary, header #receive,
+.preview-guide button.primary, .preview-guide-launch button.primary,
+.finance-tabs .selected, .directory-tabs .selected, .period-shortcuts .selected,
+.agenda-subviews button[aria-pressed="true"], .week-picker button.selected,
+aside nav button.selected {
+  background: #075bd8; color: #fff; border-color: #075bd8; box-shadow: none;
+}
+.primary:hover, .card button.primary:hover, header #receive:hover,
+.preview-guide button.primary:hover, .preview-guide-launch button.primary:hover,
+.finance-tabs .selected:hover, .directory-tabs .selected:hover,
+.period-shortcuts .selected:hover, .agenda-subviews button[aria-pressed="true"]:hover,
+.week-picker button.selected:hover, aside nav button.selected:hover {
+  background: #0644a2; color: #fff; border-color: #0644a2;
+}
+.week-picker button.selected small { color: #fff; }
+button:active:not(:disabled), .card button:active:not(:disabled),
+header #receive:active:not(:disabled), aside nav button:active:not(:disabled) {
+  background: #063985; color: #fff; border-color: #063985;
+}
+button:focus-visible, #detail .order-section-index button:focus-visible,
+#detail .order-back-top:focus-visible, #owner-consultation-dialog button:focus-visible,
+#reservation-review-dialog button:focus-visible {
+  outline: 3px solid #0644a2; outline-offset: 3px;
+}
+button:disabled, .primary:disabled, .card button:disabled, .card button.primary:disabled,
+.vision-panel button:disabled, .preview-guide button.primary:disabled,
+.preview-guide-launch button.primary:disabled, header #receive:disabled,
+.week-picker button:disabled, .week-picker button.selected:disabled,
+.finance-tabs button.selected:disabled, .directory-tabs button.selected:disabled,
+.period-shortcuts button.selected:disabled,
+.agenda-subviews button[aria-pressed="true"]:disabled,
+aside nav button.selected:disabled,
+#subscription-demo-dialog button:disabled {
+  background: #edf2fa; color: #52657e; border-color: #8798b0;
+  opacity: 1; cursor: not-allowed; box-shadow: none;
+}
+
+/* Approved option 11: complete transparent wordmark, never recolored/cropped.
+   Existing controls keep their prior palette while a new palette is reviewed. */
+.brand.approved-logo-brand {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 3px; max-width: 100%;
+}
+.brand.approved-logo-brand .approved-logo {
+  width: 100%; max-width: 240px; height: auto; object-fit: contain; filter: none;
+}
+.brand.approved-logo-brand .brand-tagline {
+  color: #506673; font-size: 8px; line-height: 1.5; letter-spacing: 1px;
+}
+.vg-brand.approved-guide-brand img {
+  width: 180px; max-width: 100%; height: auto; object-fit: contain;
+}
+@media (max-width: 600px) {
+  .brand.approved-logo-brand { width: min(100%, 240px); }
+}

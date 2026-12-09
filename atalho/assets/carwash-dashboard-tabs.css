@@ -1,0 +1,86 @@
+/* Approved organization proposal, implemented with existing DEMO actions. */
+[data-dashboard-view] main { display: flex; flex-direction: column; }
+[data-dashboard-view] main > header { order: 0; }
+[data-dashboard-view] main > #dashboard-home-hub { order: 1; }
+[data-dashboard-view] main > #use-watchdog { order: 90; margin-top: 24px; }
+[data-dashboard-view] main > .notice { order: 91; margin-top: 18px; }
+[data-dashboard-view] main > .demo-stock-label { order: 92; }
+[data-dashboard-view] main > #preview-guide-launch,
+[data-dashboard-view] main > #preview-guide { order: 93; }
+[data-dashboard-view] main > footer { order: 99; }
+#dashboard-home-hub[hidden], [data-dashboard-view] main > [hidden],
+[data-dashboard-view] .overview-panel[hidden] { display: none; }
+[data-dashboard-view="home"] main > header { min-height: 210px; padding: 24px; }
+.dashboard-hub-title { font-size: 17px; margin: 0 0 14px; }
+.dashboard-hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+button.dashboard-area { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 18px 16px; min-height: 160px; text-align: left; border: 1px solid #d6e3f0; border-radius: 13px; background: #fff; color: #193747; }
+button.dashboard-area:hover { background: #f3f7ff; color: #193747; border-color: #0755b5; }
+button.dashboard-area:active:not(:disabled) { background: #eaf2ff; color: #193747; border-color: #0644a2; }
+.dashboard-area strong { font-size: 17px; padding-right: 22px; }
+.dashboard-area > span:not(.dashboard-area-number):not(.dashboard-area-link) { font-size: 13px; line-height: 1.5; color: #506673; }
+.dashboard-area-number { position: absolute; right: 15px; top: 18px; padding: 4px; font-size: 10px; background: #eaf2ff; color: #0755b5; border-radius: 3px; }
+.dashboard-area .dashboard-area-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; margin-top: auto; color: #0755b5; font-size: 12px; font-weight: 650; }
+.dashboard-hub-note { font-size: 12px; line-height: 1.5; color: #506673; background: #eaf3fa; padding: 12px 16px; border-radius: 8px; }
+[data-dashboard-view]:not([data-dashboard-view="home"]) main > header { min-height: 0; padding: 0 0 16px; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+[data-dashboard-view]:not([data-dashboard-view="home"]) main > header::before { display: none; }
+[data-dashboard-view]:not([data-dashboard-view="home"]) main > header > div > * { max-width: 100%; background: transparent; }
+[data-dashboard-view]:not([data-dashboard-view="home"]) main > header > div { flex: 1 1 300px; }
+[data-dashboard-view="operation"] #metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-dashboard-view="operation"] #metrics small { color: #506673; font-size: 11px; line-height: 1.5; }
+[data-dashboard-view="operation"] .overview-grid { grid-template-columns: 1fr; }
+.dashboard-indicators-link { margin: 0; font-size: 12px; color: #506673; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.dashboard-consultations { padding: 16px; border: 1px solid #ccdce3; border-radius: 12px; background: #fff; margin-top: 18px; }
+.dashboard-consultations > summary { cursor: pointer; min-height: 44px; font-weight: 650; color: #193747; }
+.dashboard-consultations .reservation-review-entry { margin-top: 14px; }
+@media (max-width: 900px) { .dashboard-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  [data-dashboard-view] aside nav button[data-view="customers"],
+  [data-dashboard-view] aside nav button[data-view="finance"] { display: none; }
+  [data-dashboard-view] aside nav button[data-view="home"],
+  [data-dashboard-view] aside nav button[data-view="operation"],
+  [data-dashboard-view] aside nav button[data-view="reports"] { display: flex; }
+  [data-dashboard-view="home"] main > header { min-height: 0; padding: 198px 18px 20px; }
+  .dashboard-hub-grid { grid-template-columns: 1fr; gap: 9px; }
+  button.dashboard-area { min-height: 115px; padding: 16px; gap: 7px; }
+  .dashboard-area strong { font-size: 16px; }
+  .dashboard-area-number { top: 14px; }
+  [data-dashboard-view]:not([data-dashboard-view="home"]) main > header { padding: 0 0 12px; }
+  [data-dashboard-view="operation"] #metrics { grid-template-columns: 1fr; }
+}
+
+/* Approved illustrations, decorative only, never OS records. */
+[data-dashboard-view] #title { scroll-margin-top: 90px; }
+[data-dashboard-view][data-dashboard-view="operation"] main > header,
+[data-dashboard-view][data-dashboard-view="customers"] main > header,
+[data-dashboard-view][data-dashboard-view="history"] main > header,
+[data-dashboard-view][data-dashboard-view="agenda"] main > header { padding: 0 0 14px 246px; min-height: 152px; }
+[data-dashboard-view][data-dashboard-view="operation"] main > header::after,
+[data-dashboard-view][data-dashboard-view="customers"] main > header::after,
+[data-dashboard-view][data-dashboard-view="history"] main > header::after,
+[data-dashboard-view][data-dashboard-view="agenda"] main > header::after { content: ""; position: absolute; left: 0; top: 0; width: 224px; height: 126px; background: center / cover no-repeat; border: 1px solid #d6e3f0; border-radius: 12px; pointer-events: none; }
+[data-dashboard-view][data-dashboard-view="history"] main > header::after { background-image: url("carwash-order-approved.png"); }
+[data-dashboard-view][data-dashboard-view="agenda"] main > header::after { background-image: url("carwash-agenda-approved.png"); }
+@media (max-width: 900px) {
+ [data-dashboard-view][data-dashboard-view="operation"] main > header,
+[data-dashboard-view][data-dashboard-view="customers"] main > header,
+[data-dashboard-view][data-dashboard-view="history"] main > header,
+ [data-dashboard-view][data-dashboard-view="agenda"] main > header { padding-left: 186px; }
+ [data-dashboard-view][data-dashboard-view="operation"] main > header::after,
+[data-dashboard-view][data-dashboard-view="customers"] main > header::after,
+[data-dashboard-view][data-dashboard-view="history"] main > header::after,
+ [data-dashboard-view][data-dashboard-view="agenda"] main > header::after { width: 168px; height: 95px; }
+}
+@media (max-width: 600px) {
+ [data-dashboard-view] #title { scroll-margin-top: 54px; }
+ [data-dashboard-view][data-dashboard-view="operation"] main > header,
+[data-dashboard-view][data-dashboard-view="customers"] main > header,
+[data-dashboard-view][data-dashboard-view="history"] main > header,
+ [data-dashboard-view][data-dashboard-view="agenda"] main > header { padding: 0 0 12px; min-height: 0; }
+ [data-dashboard-view][data-dashboard-view="operation"] main > header::after,
+[data-dashboard-view][data-dashboard-view="customers"] main > header::after,
+[data-dashboard-view][data-dashboard-view="history"] main > header::after,
+ [data-dashboard-view][data-dashboard-view="agenda"] main > header::after { position: static; flex: 0 0 100%; width: 100%; height: auto; aspect-ratio: 1672 / 941; order: 1; background-position: center; }
+}
+
+[data-dashboard-view][data-dashboard-view="operation"] main > header::after { background-image: url("carwash-prata-approved-v1.png"); }
+[data-dashboard-view][data-dashboard-view="customers"] main > header::after { background-image: url("carwash-lightblue-approved-v1.png"); }
