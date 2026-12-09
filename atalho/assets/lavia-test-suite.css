@@ -1,0 +1,44 @@
+.test-suite{--test-ink:#17332e;--test-line:#d8e3dc;color:var(--test-ink)}
+.test-suite h2{font-size:24px;margin:6px 0}
+.test-suite-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.test-suite-head>div:first-child{max-width:760px}
+.test-suite-count{min-width:190px;background:#e8f5ec;border:1px solid #cfe4d5;border-radius:12px;padding:14px}
+.test-suite-count strong,.test-suite-count span{display:block}
+.test-suite-count span{font-size:13px;margin-top:5px}
+.test-suite-safety{border-left:4px solid #14774b;background:#eef7f1;border-radius:8px;padding:13px 16px;line-height:1.55}
+.test-suite-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 24px}
+.test-suite-section{margin:28px 0}
+.test-suite-section>h3{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--test-line);padding-bottom:8px}
+.test-suite-section>h3 small{font-size:12px;color:#60756a;font-weight:500}
+.test-case{border:1px solid var(--test-line);border-radius:10px;background:#fff;margin:10px 0;overflow:hidden}
+.test-case summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;padding:14px 16px;list-style:none}
+.test-case summary::-webkit-details-marker{display:none}
+.test-case summary::after{content:'＋';color:#527367;font-weight:700}
+.test-case[open] summary::after{content:'−'}
+.test-case-title{display:flex;gap:10px;align-items:baseline}
+.test-case-title strong{font:700 12px ui-monospace,monospace;color:#176741}
+.test-case-state{font-size:12px;border-radius:20px;padding:5px 9px;background:#f0f3f1;color:#566a60;white-space:nowrap}
+.test-case-state[data-status=passed]{background:#e2f5e8;color:#176339}
+.test-case-state[data-status=failed]{background:#fde9e5;color:#9b2b1f}
+.test-case-body{border-top:1px solid var(--test-line);padding:12px 16px 16px}
+.test-case-body dl{margin:0}
+.test-case-body dl div{margin:8px 0}
+.test-case-body dt{font-size:12px;font-weight:700;color:#537063}
+.test-case-body dd{margin:3px 0 0;line-height:1.5}
+.test-case-controls{display:grid;grid-template-columns:minmax(180px,.6fr) minmax(260px,1.4fr);gap:14px;margin-top:14px}
+.test-case-controls label{margin:0}
+.test-case-controls textarea{resize:vertical;min-height:48px}
+.test-suite-foot{border-top:1px solid var(--test-line);padding-top:16px;font-size:13px}
+.test-suite button:focus-visible,.test-suite select:focus-visible,.test-suite textarea:focus-visible,.test-case summary:focus-visible{outline:3px solid #167d50;outline-offset:2px}
+body.test-suite-active #metrics,body.test-suite-active #agenda-tools,body.test-suite-active #finance-tabs,body.test-suite-active #finance-tools,body.test-suite-active #expense-tools,body.test-suite-active #cash-tools,body.test-suite-active #customer-tools,body.test-suite-active #contact-tools,body.test-suite-active #report-tools,body.test-suite-active #history-tools,body.test-suite-active #operation-summary,body.test-suite-active #overview-dashboard,body.test-suite-active #dashboard-home-hub,body.test-suite-active #calendar-notice,body.test-suite-active #use-watchdog,body.test-suite-active .stage-filter,body.test-suite-active #search,body.test-suite-active #receive,body.test-suite-active #logout,body.test-suite-active .toolbar,body.test-suite-active .notice,body.test-suite-active .demo-stock-label,body.test-suite-active #preview-guide-launch,body.test-suite-active #preview-guide,body.test-suite-active #demo-booking-receive-open{display:none!important}
+body.test-suite-active #app-main>header>div>p{display:none!important}
+@media(max-width:600px){
+ aside nav button[data-view=tests]{display:none}
+ .test-suite h2{font-size:21px}
+ .test-suite-count{width:100%}
+ .test-case summary{align-items:flex-start;flex-wrap:wrap;padding:13px}
+ .test-case-title{flex:1;align-items:flex-start}
+ .test-case-controls{grid-template-columns:1fr}
+ .test-suite-actions button{width:100%}
+ .test-case-body{padding:10px 13px 14px}
+}
