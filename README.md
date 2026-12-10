@@ -13,3 +13,8 @@ Esta é uma demonstração estática e sanitizada do Car Wash. Ela roda no naveg
 A aba Testes é um checklist manual. Ela não executa pagamento, envio por WhatsApp ou qualquer integração externa. Use somente dados fictícios e limpe os registros locais criados durante uma rodada.
 
 O repositório oficial `car-wash` permanece privado e separado. Esta publicação não aponta produção nem altera o notebook.
+
+## Página pública de agendamento
+
+- Demonstração: `https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/`
+- A página apenas simula a escolha de serviço, data e horário no navegador. Não recebe nem confirma reservas reais; os serviços e horários são exemplos e precisam ser configurados antes de qualquer uso operacional.
