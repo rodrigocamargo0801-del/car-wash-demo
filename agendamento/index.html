@@ -236,7 +236,7 @@
         }
       };
       frame.addEventListener('load',initialize);
-      if(frame.contentDocument?.readyState==='complete')initialize();
+      try{if(frame.contentDocument?.readyState==='complete'&&frame.contentWindow.location.origin===location.origin)initialize()}catch{}
       service.addEventListener('change',()=>{void refreshTimes()});
       date.addEventListener('change',()=>{void refreshTimes()});
       form.addEventListener('submit',async event=>{
