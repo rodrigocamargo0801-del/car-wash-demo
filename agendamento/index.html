@@ -58,6 +58,7 @@
   </style>
 </head>
 <body>
+  <iframe id="app-source" src="../atalho/lavia.html" title="Agenda local da demonstração Car Wash" aria-hidden="true" tabindex="-1" hidden></iframe>
   <a class="skip" href="#booking">Pular para o formulário</a>
   <header>
     <div class="brand"><img class="brand-logo" src="../atalho/assets/carwash-logo11-approved.png" alt="Logo Car Wash"><span>Car Wash<small>Lava Rápido · demonstração</small></span></div>
@@ -70,23 +71,20 @@
     </section>
     <aside class="demo-notice" aria-label="Aviso importante">
       <span class="notice-icon" aria-hidden="true">ⓘ</span>
-      <div><strong>Esta página é uma demonstração.</strong>Ela não consulta a agenda do Lava Rápido, não reserva horários reais e não envia seus dados. Use somente informações fictícias.</div>
+      <div><strong>Demonstração conectada ao app neste navegador.</strong>Ao confirmar, uma reserva fictícia aparece na Agenda local do aplicativo. Nada é enviado a um servidor e nenhuma reserva real é criada. Use somente dados de demonstração.</div>
     </aside>
     <div class="layout">
       <form class="card" id="booking-form">
-        <h2>Simular um agendamento</h2>
+        <h2>Agendar na demonstração</h2>
         <div class="fields">
           <label class="wide" for="service">Serviço
             <select id="service" name="service" required>
-              <option value="" selected disabled>Selecione um serviço demonstrativo</option>
-              <option>Lavagem externa</option>
-              <option>Lavagem completa</option>
-              <option>Higienização interna</option>
+              <option value="" selected disabled>Carregando serviços do app…</option>
             </select>
           </label>
           <label for="date">Data
             <input id="date" name="date" type="date" required>
-            <span class="hint">Data escolhida só para a simulação.</span>
+            <span class="hint">A agenda do app verifica horários livres nesta demonstração.</span>
           </label>
           <label for="time">Horário
             <select id="time" name="time" required>
@@ -94,53 +92,177 @@
               <option>09:00</option><option>10:00</option><option>11:00</option>
               <option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option>
             </select>
-            <span class="hint">Horários de exemplo; não indicam disponibilidade.</span>
+            <span class="hint">Horários livres conforme a Agenda fictícia do app.</span>
           </label>
         </div>
         <div class="actions">
-          <button class="primary" type="submit">Simular agendamento</button>
+          <button class="primary" id="submit-booking" type="submit" disabled>Criar reserva demonstrativa</button>
           <button class="secondary" id="clear-form" type="button">Limpar</button>
         </div>
         <section class="status" id="confirmation" aria-live="polite" aria-atomic="true" hidden>
-          <h2>Simulação concluída</h2>
+          <h2>Reserva demonstrativa criada</h2>
           <p id="confirmation-details"></p>
-          <p class="small">Nenhuma reserva foi feita. Nada foi enviado ou salvo; este horário não está confirmado pelo Lava Rápido.</p>
+          <p class="small">A reserva fictícia foi gravada somente na Agenda local do app, neste mesmo navegador. Não representa atendimento real nem é sincronizada entre dispositivos.</p><p><a href="../atalho/lavia.html" target="_blank" rel="noopener">Abrir o aplicativo de demonstração</a></p>
         </section>
       </form>
       <aside class="card side" aria-labelledby="how-title">
         <h2 id="how-title">Como funciona</h2>
         <ul>
           <li>Escolha uma opção de serviço e preencha data e horário.</li>
-          <li>Use o botão para ver a confirmação demonstrativa.</li>
-          <li>Os valores, serviços e horários reais ainda precisam ser configurados.</li>
+          <li>A página consulta os serviços e horários fictícios do app.</li>
+          <li>Ao confirmar, o compromisso entra na Agenda local do app neste mesmo navegador.</li>
         </ul>
-        <p>Esta versão roda no navegador e não está conectada ao sistema de operação, a pagamentos ou a mensagens.</p>
-        <p><a href="../atalho/">Abrir a DEMO do Car Wash</a></p>
+        <p>O fluxo serve para apresentar a conexão entre o link do Instagram e a Agenda do app. Usa apenas dados fictícios e armazenamento local no navegador; não há integração com operação real, pagamento ou mensagens.</p>
+        <p><a href="../atalho/lavia.html">Abrir a DEMO do Car Wash</a></p>
       </aside>
     </div>
   </main>
-  <footer>Car Wash · Página pública demonstrativa · Sem cadastro, cobrança ou reserva real.</footer>
+  <footer>Car Wash · Fluxo de demonstração conectado localmente · Dados fictícios, sem cobrança ou reserva real.</footer>
   <script>
     (()=>{
+      'use strict';
+      const frame=document.querySelector('#app-source');
       const form=document.querySelector('#booking-form');
+      const service=document.querySelector('#service');
       const date=document.querySelector('#date');
       const time=document.querySelector('#time');
+      const submit=document.querySelector('#submit-booking');
       const confirmation=document.querySelector('#confirmation');
-      const localDateString=value=>{const d=new Date(value);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
-      const today=localDateString(new Date());
-      date.min=today;
-      const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);date.value=localDateString(tomorrow);
+      const appStatus=document.createElement('p');
+      appStatus.className='status';
+      appStatus.setAttribute('role','status');
+      appStatus.setAttribute('aria-live','polite');
+      appStatus.textContent='Carregando a Agenda fictícia do aplicativo…';
+      form.prepend(appStatus);
+      let appApi=null, config=null, currentAvailability=null;
+      const saoPauloToday=()=>{
+        const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+        const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+        return p.year+'-'+p.month+'-'+p.day;
+      };
+      const shiftDay=(day,n)=>{
+        const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);
+        return d.toISOString().slice(0,10);
+      };
+      const brazilDateLabel=day=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeZone:'America/Sao_Paulo'}).format(new Date(day+'T12:00:00-03:00'));
+      const readApp=()=>{
+        const w=frame.contentWindow;
+        if(!w)throw new Error('Não consegui abrir o app da demonstração.');
+        const api=w.eval('typeof demoScheduleApi === "function" ? demoScheduleApi : null');
+        if(!api)throw new Error('A Agenda local do app ainda não carregou.');
+        const isPersistent=w.eval('typeof persistentAgendaMode !== "undefined" && persistentAgendaMode');
+        if(isPersistent)throw new Error('O app abriu em modo de servidor. Abra a DEMO local do Car Wash e tente novamente.');
+        const cfg=api('/api/schedule-config');
+        if(!cfg||!Array.isArray(cfg.services))throw new Error('Não consegui ler os serviços de demonstração do app.');
+        return {api,cfg,catalogRevision:w.eval('demoConfig.revision')};
+      };
+      const options=(select,placeholder,items)=>{
+        select.replaceChildren(new Option(placeholder,''));
+        items.forEach(item=>select.add(new Option(item.label,item.value)));
+      };
+      const findFirstDay=()=>{
+        const start=shiftDay(saoPauloToday(),2);
+        for(let i=0;i<Math.min(Number(config.horizon_days)||60,180);i++){
+          const candidate=shiftDay(start,i);
+          const answer=appApi('/api/availability?day='+encodeURIComponent(candidate)+'&service='+encodeURIComponent(service.value));
+          if(answer.slots&&answer.slots.length)return candidate;
+        }
+        throw new Error('Não encontrei uma data livre na agenda demonstrativa atual.');
+      };
+      const refreshTimes=()=>{
+        currentAvailability=null;
+        options(time,'Consultando horários…',[]);
+        time.disabled=true;
+        submit.disabled=true;
+        if(!appApi||!service.value||!date.value)return;
+        try{
+          const answer=appApi('/api/availability?day='+encodeURIComponent(date.value)+'&service='+encodeURIComponent(service.value));
+          currentAvailability=answer;
+          if(!answer.slots?.length){
+            options(time,'Sem horário livre nesta data',[]);
+            appStatus.textContent=answer.reason||'Escolha outra data da demonstração.';
+            return;
+          }
+          options(time,'Escolha um horário',answer.slots.map(slot=>({value:slot.time,label:slot.time+' · disponível na demonstração'})));
+          time.disabled=false;
+          submit.disabled=false;
+          appStatus.textContent='Serviços e disponibilidade carregados da Agenda local do app.';
+        }catch(error){
+          options(time,'Não foi possível consultar a agenda',[]);
+          appStatus.textContent=error.message||'Falha ao consultar a demonstração.';
+        }
+      };
+      const initialize=()=>{
+        try{
+          const state=readApp();
+          appApi=state.api;config=state.cfg;
+          const services=config.services.filter(item=>item.active);
+          if(!services.length)throw new Error('O app não tem serviços fictícios ativos para demonstrar.');
+          options(service,'Selecione um serviço do app',services.map(item=>({
+            value:item.id,
+            label:item.name+' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.amount/100)+' · '+item.duration+' min (valor demonstrativo)'
+          })));
+          service.disabled=false;
+          date.min=saoPauloToday();
+          date.max=shiftDay(saoPauloToday(),Math.min(Number(config.horizon_days)||60,180));
+          date.value=findFirstDay();
+          date.disabled=false;
+          appStatus.textContent='Agenda local do app conectada para esta demonstração. Nenhum dado real será enviado.';
+          refreshTimes();
+        }catch(error){
+          appStatus.textContent=error.message||'Não foi possível conectar à Agenda da demonstração.';
+          service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
+        }
+      };
+      frame.addEventListener('load',initialize,{once:true});
+      if(frame.contentDocument?.readyState==='complete')initialize();
+      service.addEventListener('change',refreshTimes);
+      date.addEventListener('change',refreshTimes);
       form.addEventListener('submit',event=>{
         event.preventDefault();
-        if(!form.reportValidity())return;
-        const service=document.querySelector('#service').value;
-        const displayDate=new Intl.DateTimeFormat('pt-BR',{dateStyle:'long'}).format(new Date(`${date.value}T12:00:00`));
-        document.querySelector('#confirmation-details').textContent=`${service} · ${displayDate} às ${time.value}.`;
-        confirmation.hidden=false;
-        confirmation.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+        if(!form.reportValidity()||!appApi||!currentAvailability)return;
+        submit.disabled=true;
+        try{
+          const fresh=appApi('/api/availability?day='+encodeURIComponent(date.value)+'&service='+encodeURIComponent(service.value));
+          const slot=fresh.slots?.find(item=>item.time===time.value);
+          if(!slot)throw new Error('Esse horário acabou de ficar indisponível. Escolha um dos horários atuais.');
+          const serviceRow=config.services.find(item=>item.id===service.value);
+          if(!serviceRow)throw new Error('O serviço não está mais ativo na demonstração.');
+          const plate='DEM'+Math.floor(Math.random()*10)+'A'+String(Math.floor(Math.random()*100)).padStart(2,'0');
+          const saved=appApi('/api/appointments',{
+            id:'demo-web-'+crypto.randomUUID(),
+            customer:'Cliente Demonstração',
+            phone:'',
+            plate,
+            model:'Veículo ilustrativo',
+            notes:'Agendamento fictício criado pelo link público de demonstração. Sem atendimento real.',
+            contact_id:null,
+            day:date.value,
+            time:time.value,
+            service:serviceRow.id,
+            bay:slot.bays[0],
+            catalog_revision:fresh.catalog_revision,
+            schedule_revision:fresh.schedule.revision
+          });
+          document.querySelector('#confirmation-details').textContent=serviceRow.name+' · '+brazilDateLabel(saved.local_day)+' às '+saved.local_time+'.';
+          confirmation.hidden=false;
+          appStatus.textContent='Reserva demonstrativa salva na Agenda local do aplicativo.';
+          confirmation.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+        }catch(error){
+          appStatus.textContent=error.message||'Não foi possível salvar a reserva de demonstração.';
+          refreshTimes();
+        }finally{
+          submit.disabled=!currentAvailability?.slots?.length;
+        }
       });
       document.querySelector('#clear-form').addEventListener('click',()=>{
-        form.reset();date.value=localDateString(tomorrow);confirmation.hidden=true;document.querySelector('#service').focus();
+        form.reset();confirmation.hidden=true;
+        if(config&&service.options.length>1){
+          service.selectedIndex=1;
+          try{date.value=findFirstDay()}catch{}
+          refreshTimes();
+        }
+        service.focus();
       });
     })();
   </script>
