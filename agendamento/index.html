@@ -202,7 +202,7 @@
           const doc=frame.contentDocument;
           if(!doc||!doc.head)throw new Error('Não consegui acessar o app local da demonstração.');
           const bridge=doc.createElement('script');
-          bridge.src=new URL('../atalho/assets/lavia-booking-demo-bridge.js?v=20261212',frame.contentWindow.location.href).href;
+          bridge.src=new URL('../atalho/assets/lavia-booking-demo-bridge.js?v=1e84e17',frame.contentWindow.location.href).href;
           bridge.onload=async()=>{
             try{
               const response=await callApp('init');
