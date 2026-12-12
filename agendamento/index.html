@@ -214,6 +214,7 @@
                 label:item.name+' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.amount/100)+' · '+item.duration+' min (valor demonstrativo)'
               })));
               service.disabled=false;
+              service.selectedIndex=1;
               date.min=saoPauloToday();
               date.max=shiftDay(saoPauloToday(),Math.min(Number(config.horizon_days)||60,180));
               date.value=await findFirstDay();
