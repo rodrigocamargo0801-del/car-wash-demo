@@ -18,7 +18,7 @@
       }else if(request.action==='availability'){
         const day=String(request.data?.day||'');
         const service=String(request.data?.service||'');
-        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!service)throw new Error('Escolha uma data e um serviço demonstrativo.');
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!service)throw new Error('Escolha uma data e um serviço demonstrativo.');
         const params=new URLSearchParams({day,service});
         result=demoScheduleApi('/api/availability?'+params.toString());
       }else if(request.action==='create'){
