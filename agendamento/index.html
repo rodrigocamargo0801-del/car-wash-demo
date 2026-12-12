@@ -134,7 +134,9 @@
       appStatus.setAttribute('aria-live','polite');
       appStatus.textContent='Carregando a Agenda fictícia do aplicativo…';
       form.prepend(appStatus);
-      let appApi=null, config=null, currentAvailability=null;
+      const messageType='lavia-public-booking-demo-v1';
+      let config=null,catalogRevision=null,currentAvailability=null,bridgeInstalling=false;
+      let availabilityRequest=0;
       const saoPauloToday=()=>{
         const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
         const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
@@ -145,38 +147,39 @@
         return d.toISOString().slice(0,10);
       };
       const brazilDateLabel=day=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeZone:'America/Sao_Paulo'}).format(new Date(day+'T12:00:00-03:00'));
-      const readApp=()=>{
-        const w=frame.contentWindow;
-        if(!w)throw new Error('Não consegui abrir o app da demonstração.');
-        const api=w.eval('typeof demoScheduleApi === "function" ? demoScheduleApi : null');
-        if(!api)throw new Error('A Agenda local do app ainda não carregou.');
-        const isPersistent=w.eval('typeof persistentAgendaMode !== "undefined" && persistentAgendaMode');
-        if(isPersistent)throw new Error('O app abriu em modo de servidor. Abra a DEMO local do Car Wash e tente novamente.');
-        const cfg=api('/api/schedule-config');
-        if(!cfg||!Array.isArray(cfg.services))throw new Error('Não consegui ler os serviços de demonstração do app.');
-        return {api,cfg,catalogRevision:w.eval('demoConfig.revision')};
-      };
+      const callApp=(action,data={})=>new Promise((resolve,reject)=>{
+        const id='booking-demo-'+crypto.randomUUID();
+        const timer=setTimeout(()=>{window.removeEventListener('message',receive);reject(new Error('O app não respondeu à solicitação da demonstração.'))},15000);
+        const receive=event=>{
+          if(event.source!==frame.contentWindow||event.origin!==location.origin||event.data?.type!==messageType||event.data?.id!==id)return;
+          clearTimeout(timer);window.removeEventListener('message',receive);
+          if(event.data.ok)resolve(event.data.result);else reject(new Error(event.data.error||'Falha ao consultar o app da demonstração.'));
+        };
+        window.addEventListener('message',receive);
+        frame.contentWindow.postMessage({type:messageType,id,action,data},location.origin);
+      });
       const options=(select,placeholder,items)=>{
         select.replaceChildren(new Option(placeholder,''));
         items.forEach(item=>select.add(new Option(item.label,item.value)));
       };
-      const findFirstDay=()=>{
-        const start=shiftDay(saoPauloToday(),2);
+      const findFirstDay=async()=>{
+        const startDay=shiftDay(saoPauloToday(),2);
         for(let i=0;i<Math.min(Number(config.horizon_days)||60,180);i++){
-          const candidate=shiftDay(start,i);
-          const answer=appApi('/api/availability?day='+encodeURIComponent(candidate)+'&service='+encodeURIComponent(service.value));
+          const candidate=shiftDay(startDay,i);
+          const answer=await callApp('availability',{day:candidate,service:service.value});
           if(answer.slots&&answer.slots.length)return candidate;
         }
         throw new Error('Não encontrei uma data livre na agenda demonstrativa atual.');
       };
-      const refreshTimes=()=>{
+      const refreshTimes=async()=>{
+        const request=++availabilityRequest;
         currentAvailability=null;
         options(time,'Consultando horários…',[]);
-        time.disabled=true;
-        submit.disabled=true;
-        if(!appApi||!service.value||!date.value)return;
+        time.disabled=true;submit.disabled=true;
+        if(!config||!service.value||!date.value)return;
         try{
-          const answer=appApi('/api/availability?day='+encodeURIComponent(date.value)+'&service='+encodeURIComponent(service.value));
+          const answer=await callApp('availability',{day:date.value,service:service.value});
+          if(request!==availabilityRequest)return;
           currentAvailability=answer;
           if(!answer.slots?.length){
             options(time,'Sem horário livre nesta data',[]);
@@ -184,52 +187,70 @@
             return;
           }
           options(time,'Escolha um horário',answer.slots.map(slot=>({value:slot.time,label:slot.time+' · disponível na demonstração'})));
-          time.disabled=false;
-          submit.disabled=false;
+          time.disabled=false;submit.disabled=false;
           appStatus.textContent='Serviços e disponibilidade carregados da Agenda local do app.';
         }catch(error){
+          if(request!==availabilityRequest)return;
           options(time,'Não foi possível consultar a agenda',[]);
           appStatus.textContent=error.message||'Falha ao consultar a demonstração.';
         }
       };
-      const initialize=()=>{
+      const initialize=async()=>{
+        if(bridgeInstalling)return;
+        bridgeInstalling=true;
         try{
-          const state=readApp();
-          appApi=state.api;config=state.cfg;
-          const services=config.services.filter(item=>item.active);
-          if(!services.length)throw new Error('O app não tem serviços fictícios ativos para demonstrar.');
-          options(service,'Selecione um serviço do app',services.map(item=>({
-            value:item.id,
-            label:item.name+' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.amount/100)+' · '+item.duration+' min (valor demonstrativo)'
-          })));
-          service.disabled=false;
-          date.min=saoPauloToday();
-          date.max=shiftDay(saoPauloToday(),Math.min(Number(config.horizon_days)||60,180));
-          date.value=findFirstDay();
-          date.disabled=false;
-          appStatus.textContent='Agenda local do app conectada para esta demonstração. Nenhum dado real será enviado.';
-          refreshTimes();
+          const doc=frame.contentDocument;
+          if(!doc||!doc.head)throw new Error('Não consegui acessar o app local da demonstração.');
+          const bridge=doc.createElement('script');
+          bridge.src=new URL('../atalho/assets/lavia-booking-demo-bridge.js?v=20261212',frame.contentWindow.location.href).href;
+          bridge.onload=async()=>{
+            try{
+              const response=await callApp('init');
+              config=response.config;catalogRevision=response.catalog_revision;
+              const services=config.services.filter(item=>item.active);
+              if(!services.length)throw new Error('O app não tem serviços fictícios ativos para demonstrar.');
+              options(service,'Selecione um serviço do app',services.map(item=>({
+                value:item.id,
+                label:item.name+' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.amount/100)+' · '+item.duration+' min (valor demonstrativo)'
+              })));
+              service.disabled=false;
+              date.min=saoPauloToday();
+              date.max=shiftDay(saoPauloToday(),Math.min(Number(config.horizon_days)||60,180));
+              date.value=await findFirstDay();
+              date.disabled=false;
+              appStatus.textContent='Agenda local do app conectada para esta demonstração. Nenhum dado real será enviado.';
+              await refreshTimes();
+            }catch(error){
+              appStatus.textContent=error.message||'Não foi possível conectar à Agenda da demonstração.';
+              service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
+            }
+          };
+          bridge.onerror=()=>{
+            appStatus.textContent='Não consegui carregar a ponte local do app. Atualize esta página e tente novamente.';
+            service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
+          };
+          doc.head.appendChild(bridge);
         }catch(error){
-          appStatus.textContent=error.message||'Não foi possível conectar à Agenda da demonstração.';
+          appStatus.textContent=error.message||'Não foi possível abrir a Agenda da demonstração.';
           service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
         }
       };
-      frame.addEventListener('load',initialize,{once:true});
+      frame.addEventListener('load',initialize);
       if(frame.contentDocument?.readyState==='complete')initialize();
-      service.addEventListener('change',refreshTimes);
-      date.addEventListener('change',refreshTimes);
-      form.addEventListener('submit',event=>{
+      service.addEventListener('change',()=>{void refreshTimes()});
+      date.addEventListener('change',()=>{void refreshTimes()});
+      form.addEventListener('submit',async event=>{
         event.preventDefault();
-        if(!form.reportValidity()||!appApi||!currentAvailability)return;
+        if(!form.reportValidity()||!config||!currentAvailability)return;
         submit.disabled=true;
         try{
-          const fresh=appApi('/api/availability?day='+encodeURIComponent(date.value)+'&service='+encodeURIComponent(service.value));
+          const fresh=await callApp('availability',{day:date.value,service:service.value});
           const slot=fresh.slots?.find(item=>item.time===time.value);
           if(!slot)throw new Error('Esse horário acabou de ficar indisponível. Escolha um dos horários atuais.');
           const serviceRow=config.services.find(item=>item.id===service.value);
           if(!serviceRow)throw new Error('O serviço não está mais ativo na demonstração.');
           const plate='DEM'+Math.floor(Math.random()*10)+'A'+String(Math.floor(Math.random()*100)).padStart(2,'0');
-          const saved=appApi('/api/appointments',{
+          const saved=await callApp('create',{
             id:'demo-web-'+crypto.randomUUID(),
             customer:'Cliente Demonstração',
             phone:'',
@@ -250,17 +271,17 @@
           confirmation.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
         }catch(error){
           appStatus.textContent=error.message||'Não foi possível salvar a reserva de demonstração.';
-          refreshTimes();
+          await refreshTimes();
         }finally{
-          submit.disabled=!currentAvailability?.slots?.length;
+          if(!confirmation.hidden)submit.disabled=true;
         }
       });
-      document.querySelector('#clear-form').addEventListener('click',()=>{
+      document.querySelector('#clear-form').addEventListener('click',async()=>{
         form.reset();confirmation.hidden=true;
         if(config&&service.options.length>1){
           service.selectedIndex=1;
-          try{date.value=findFirstDay()}catch{}
-          refreshTimes();
+          try{date.value=await findFirstDay()}catch(error){appStatus.textContent=error.message}
+          await refreshTimes();
         }
         service.focus();
       });
