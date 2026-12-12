@@ -14,7 +14,7 @@
       if(typeof persistentAgendaMode!=='undefined'&&persistentAgendaMode)throw new Error('A demonstração abriu em modo de servidor. Abra a DEMO local.');
       let result;
       if(request.action==='init'){
-        result={config:demoScheduleApi('/api/schedule-config'),catalog_revision:demoConfig.revision};
+        result={config:{...demoScheduleApi('/api/schedule-config'),services:structuredClone(demoConfig.services)},catalog_revision:demoConfig.revision};
       }else if(request.action==='availability'){
         const day=String(request.data?.day||'');
         const service=String(request.data?.service||'');
