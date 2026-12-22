@@ -14,6 +14,14 @@ A aba Testes é um checklist manual. Ela não executa pagamento, envio por Whats
 
 O repositório oficial `car-wash` permanece privado e separado. Esta publicação não aponta produção nem altera o notebook.
 
+## Páginas públicas da DEMO
+
+- Site de apresentação: `https://rodrigocamargo0801-del.github.io/car-wash-demo/apresentacao/`
+- Painel do proprietário: `https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html`
+- Agendamento: `https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/`
+
+As três páginas fazem parte da mesma DEMO estática e usam apenas dados fictícios locais.
+
 ## Página pública de agendamento
 
 - Demonstração: `https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/`
