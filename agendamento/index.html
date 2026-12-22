@@ -97,6 +97,7 @@
         </div>
         <div class="actions">
           <button class="primary" id="submit-booking" type="submit" disabled>Criar reserva demonstrativa</button>
+          <button class="secondary" id="retry-availability" type="button" hidden>Tentar novamente</button>
           <button class="secondary" id="clear-form" type="button">Limpar</button>
         </div>
         <section class="status" id="confirmation" aria-live="polite" aria-atomic="true" hidden>
@@ -127,6 +128,7 @@
       const date=document.querySelector('#date');
       const time=document.querySelector('#time');
       const submit=document.querySelector('#submit-booking');
+      const retryBtn=document.querySelector('#retry-availability');
       const confirmation=document.querySelector('#confirmation');
       const appStatus=document.createElement('p');
       appStatus.className='status';
@@ -134,6 +136,8 @@
       appStatus.setAttribute('aria-live','polite');
       appStatus.textContent='Carregando a Agenda fictícia do aplicativo…';
       form.prepend(appStatus);
+      const setBusy=busy=>{form.setAttribute('aria-busy',busy?'true':'false');};
+      const showRetry=show=>{if(!retryBtn)return;retryBtn.hidden=!show;retryBtn.disabled=!show;};
       const messageType='lavia-public-booking-demo-v1';
       let config=null,catalogRevision=null,currentAvailability=null,bridgeInstalling=false;
       let availabilityRequest=0;
@@ -175,8 +179,9 @@
         const request=++availabilityRequest;
         currentAvailability=null;
         options(time,'Consultando horários…',[]);
-        time.disabled=true;submit.disabled=true;
+        time.disabled=true;submit.disabled=true;showRetry(false);
         if(!config||!service.value||!date.value)return;
+        setBusy(true);
         try{
           const answer=await callApp('availability',{day:date.value,service:service.value});
           if(request!==availabilityRequest)return;
@@ -184,58 +189,83 @@
           if(!answer.slots?.length){
             options(time,'Sem horário livre nesta data',[]);
             appStatus.textContent=answer.reason||'Escolha outra data da demonstração.';
+            if(answer.unavailable||answer.status===503||/indispon|configur/i.test(answer.reason||''))showRetry(true);
             return;
           }
           options(time,'Escolha um horário',answer.slots.map(slot=>({value:slot.time,label:slot.time+' · disponível na demonstração'})));
-          time.disabled=false;submit.disabled=false;
+          time.disabled=false;submit.disabled=false;showRetry(false);
           appStatus.textContent='Serviços e disponibilidade carregados da Agenda local do app.';
         }catch(error){
           if(request!==availabilityRequest)return;
           options(time,'Não foi possível consultar a agenda',[]);
-          appStatus.textContent=error.message||'Falha ao consultar a demonstração.';
+          appStatus.textContent=(error.message||'Falha ao consultar a demonstração.')+' Use "Tentar novamente" para consultar os horários; nenhuma reserva foi criada.';
+          showRetry(true);
+        }finally{
+          if(request===availabilityRequest)setBusy(false);
         }
       };
-      const initialize=async()=>{
-        if(bridgeInstalling)return;
+      const finishInit=async()=>{
+        setBusy(true);showRetry(false);
+        try{
+          const response=await callApp('init');
+          config=response.config;catalogRevision=response.catalog_revision;
+          const services=config.services.filter(item=>item.active);
+          if(!services.length)throw new Error('O app não tem serviços fictícios ativos para demonstrar.');
+          options(service,'Selecione um serviço do app',services.map(item=>({
+            value:item.id,
+            label:item.name+' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.amount/100)+' · '+item.duration+' min'
+          })));
+          service.disabled=false;
+          service.selectedIndex=1;
+          date.min=saoPauloToday();
+          date.max=shiftDay(saoPauloToday(),Math.min(Number(config.horizon_days)||60,180));
+          date.value=await findFirstDay();
+          date.disabled=false;
+          appStatus.textContent='Agenda local do app conectada para esta demonstração. Nenhum dado real será enviado.';
+          await refreshTimes();
+        }catch(error){
+          appStatus.textContent=(error.message||'Não foi possível conectar à Agenda da demonstração.')+' Use "Tentar novamente" para consultar os horários.';
+          service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
+          showRetry(true);
+        }finally{
+          setBusy(false);
+        }
+      };
+      const initialize=async(forceRetry=false)=>{
+        if(bridgeInstalling&&!forceRetry)return;
         bridgeInstalling=true;
+        setBusy(true);showRetry(false);
         try{
           const doc=frame.contentDocument;
           if(!doc||!doc.head)throw new Error('Não consegui acessar o app local da demonstração.');
+          if(doc.querySelector('script[data-lavia-booking-bridge="1"]')){
+            await finishInit();
+            return;
+          }
           const bridge=doc.createElement('script');
+          bridge.dataset.laviaBookingBridge='1';
           bridge.src=new URL('../atalho/assets/lavia-booking-demo-bridge.js?v=1e84e17',frame.contentWindow.location.href).href;
-          bridge.onload=async()=>{
-            try{
-              const response=await callApp('init');
-              config=response.config;catalogRevision=response.catalog_revision;
-              const services=config.services.filter(item=>item.active);
-              if(!services.length)throw new Error('O app não tem serviços fictícios ativos para demonstrar.');
-              options(service,'Selecione um serviço do app',services.map(item=>({
-                value:item.id,
-                label:item.name+' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.amount/100)+' · '+item.duration+' min (valor demonstrativo)'
-              })));
-              service.disabled=false;
-              service.selectedIndex=1;
-              date.min=saoPauloToday();
-              date.max=shiftDay(saoPauloToday(),Math.min(Number(config.horizon_days)||60,180));
-              date.value=await findFirstDay();
-              date.disabled=false;
-              appStatus.textContent='Agenda local do app conectada para esta demonstração. Nenhum dado real será enviado.';
-              await refreshTimes();
-            }catch(error){
-              appStatus.textContent=error.message||'Não foi possível conectar à Agenda da demonstração.';
-              service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
-            }
-          };
+          bridge.onload=()=>{void finishInit();};
           bridge.onerror=()=>{
-            appStatus.textContent='Não consegui carregar a ponte local do app. Atualize esta página e tente novamente.';
+            bridgeInstalling=false;
+            setBusy(false);
+            appStatus.textContent='Não consegui carregar a ponte local do app. Use "Tentar novamente" para consultar os horários.';
             service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
+            showRetry(true);
           };
           doc.head.appendChild(bridge);
         }catch(error){
-          appStatus.textContent=error.message||'Não foi possível abrir a Agenda da demonstração.';
+          bridgeInstalling=false;
+          setBusy(false);
+          appStatus.textContent=(error.message||'Não foi possível abrir a Agenda da demonstração.')+' Use "Tentar novamente" para consultar os horários.';
           service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
+          showRetry(true);
         }
       };
+      if(retryBtn)retryBtn.addEventListener('click',()=>{
+        confirmation.hidden=true;
+        if(!config){void initialize(true);}else{void refreshTimes();}
+      });
       frame.addEventListener('load',initialize);
       try{if(frame.contentDocument?.readyState==='complete'&&frame.contentWindow.location.origin===location.origin)initialize()}catch{}
       service.addEventListener('change',()=>{void refreshTimes()});

@@ -49,7 +49,10 @@
   summary=el('p');summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');summary.setAttribute('aria-atomic','true');
   list=el('ul');list.setAttribute('aria-label','Ocorrências observadas nesta sessão');
   button=el('button','Registrar ciência — não resolve ocorrências');button.type='button';button.addEventListener('click',()=>acknowledge());
-  panel.append(title,limits,summary,list,button);host.prepend(panel);render();return true;
+  panel.append(title,limits,summary,list,button);
+  const header=host.querySelector(':scope > header');
+  if(header&&header.nextSibling)host.insertBefore(panel,header.nextSibling);else host.append(panel);
+  render();return true;
  }
  root.LaviaUseWatchdog=Object.freeze({record,snapshot,acknowledge,reset,mount,observeSave,observeOCR,observeConnection});
  if(typeof module!=='undefined'&&module.exports)module.exports=root.LaviaUseWatchdog;

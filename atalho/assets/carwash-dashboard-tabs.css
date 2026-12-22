@@ -35,11 +35,13 @@ button.dashboard-area:active:not(:disabled) { background: #eaf2ff; color: #19374
 @media (max-width: 900px) { .dashboard-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   [data-dashboard-view] aside nav button[data-view="customers"],
-  [data-dashboard-view] aside nav button[data-view="finance"] { display: none; }
+  [data-dashboard-view] aside nav button[data-view="finance"],
+  [data-dashboard-view] aside nav #demo-booking-receive-open { display: none; }
   [data-dashboard-view] aside nav button[data-view="home"],
   [data-dashboard-view] aside nav button[data-view="operation"],
   [data-dashboard-view] aside nav button[data-view="reports"] { display: flex; }
-  [data-dashboard-view="home"] main > header { min-height: 0; padding: 198px 18px 20px; }
+  [data-dashboard-view="home"] main > header { min-height: 0; padding: 112px 18px 18px; background-size: auto 124px; }
+  [data-dashboard-view="home"] main > header::before { background: linear-gradient(180deg, transparent 68px, #fff 118px); }
   .dashboard-hub-grid { grid-template-columns: 1fr; gap: 9px; }
   button.dashboard-area { min-height: 115px; padding: 16px; gap: 7px; }
   .dashboard-area strong { font-size: 16px; }

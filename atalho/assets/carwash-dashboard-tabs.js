@@ -18,7 +18,8 @@
     reports: 'Os resultados ficam juntos, fora da tela inicial.',
     finance: 'Recebimentos, despesas e conferência de caixa.',
     customers: 'Contatos, veículos e histórico de visitas.',
-    settings: 'Dados e configurações da unidade.'
+    settings: 'Dados e configurações da unidade.',
+    tests: 'Roteiro manual com 35 verificações para conferência em ambiente DEMO.'
   });
   function homeHtml() {
     return '<h2 class="dashboard-hub-title">Escolha uma área</h2><div class="dashboard-hub-grid">' + cards.map((card, index) =>
