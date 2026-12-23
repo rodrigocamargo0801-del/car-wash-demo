@@ -2,12 +2,20 @@
 (function (root) {
   'use strict';
   const cards = Object.freeze([
-    ['operation', 'Pátio', 'Acompanhe as etapas de cada veículo.', 'Abrir pátio'],
-    ['history', 'Ordens de serviço', 'Consulte atendimentos, registros e fotos.', 'Consultar OS'],
-    ['customers', 'Clientes e veículos', 'Cadastros e histórico de visitas.', 'Consultar cadastros'],
+    ['customers', 'Cadastro de clientes e veículos', 'Cadastre e consulte contatos e veículos.', 'Consultar cadastro'],
+    ['agenda', 'Agendamento', 'Consulte reservas e horários da unidade.', 'Consultar agenda'],
+    ['receive', 'Receber veículo', 'Registre a entrada e confira a placa.', 'Receber veículo'],
+    ['queue', 'Fila de atendimento', 'Acompanhe espera, prioridades e estimativas.', 'Consultar fila'],
+    ['operation', 'Pátio e lavagem', 'Acompanhe as etapas de cada veículo.', 'Abrir pátio'],
+    ['history', 'Ordens de serviço e entrega', 'Consulte atendimentos, registros e fotos.', 'Consultar OS'],
     ['finance', 'Financeiro', 'Recebimentos, despesas e caixa.', 'Abrir financeiro'],
-    ['reports', 'Indicadores', 'Resumos de resultados por período.', 'Ver indicadores'],
-    ['settings', 'Configurações', 'Unidade, serviços, preços e horários.', 'Abrir configurações']
+    ['reports', 'Indicadores', 'Resumos de resultados por período.', 'Ver indicadores']
+  ].map(Object.freeze));
+  const supportCards=Object.freeze([
+    ['additional','Serviços adicionais','Ofertas complementares simuladas.'],
+    ['local-diagnostics','Diagnóstico local DEMO','Falhas observadas, sem reparos automáticos.'],
+    ['settings','Configurações','Unidade, serviços, preços e horários.'],
+    ['tests','Testes','Roteiro manual · 89 verificações.']
   ].map(Object.freeze));
   const descriptions = Object.freeze({
     home: 'Escolha o que deseja fazer. Os dados deste exemplo são fictícios.',
@@ -37,12 +45,30 @@
     for(const [key] of dayCards){const node=doc.querySelector('[data-day-metric="'+key+'"] [data-day-value]');const value=snapshot?.[key];if(node)node.textContent=value===null||value===undefined?'Indisponível':String(value)}
   }
   function homeHtml() {
-    return daySummaryHtml()+'<h2 class="dashboard-hub-title">Outras áreas do aplicativo</h2><div class="dashboard-hub-grid">' + cards.map((card, index) =>
-      '<button type="button" class="dashboard-area" data-view="' + card[0] + '">' +
-      '<span class="dashboard-area-number" aria-hidden="true">0' + (index + 1) + '</span>' +
-      '<strong>' + card[1] + '</strong><span>' + card[2] + '</span>' +
-      '<span class="dashboard-area-link">' + card[3] + '<span aria-hidden="true">›</span></span></button>'
-    ).join('') + '</div><div class="dashboard-hub-note"><strong>DEMO • sem operação real</strong><p>Dados fictícios neste navegador. Sem sincronização entre aparelhos.</p></div>';
+    return daySummaryHtml()+'<h2 class="dashboard-hub-title">Fluxo de atendimento</h2><p class="workflow-help">Siga as etapas de 1 a 8, conforme o atendimento. Você pode consultar qualquer área.</p><div class="dashboard-hub-grid workflow-area-grid">' + cards.map((card,index)=>{
+      if(card[0]==='agenda'||card[0]==='receive')return '<span data-flow-slot="'+card[0]+'"></span>';
+      return '<button type="button" class="dashboard-area workflow-card" data-view="'+card[0]+'" data-flow-number="'+(index+1)+'" aria-label="'+(index+1)+'. '+card[1]+'"><strong>'+card[1]+'</strong><span>'+card[2]+'</span><span class="dashboard-area-link">'+card[3]+'<span aria-hidden="true">›</span></span></button>';
+    }).join('')+'</div><h2 class="dashboard-hub-title workflow-support-title">Apoio</h2><div class="dashboard-hub-grid workflow-support-grid">'+supportCards.slice(0,2).map(card=>'<button type="button" class="dashboard-area" data-view="'+card[0]+'"><strong>'+card[1]+'</strong><span>'+card[2]+'</span></button>').join('')+'</div><h2 class="dashboard-hub-title workflow-support-title">Administração</h2><div class="dashboard-hub-grid workflow-support-grid">'+supportCards.slice(2).map(card=>'<button type="button" class="dashboard-area" data-view="'+card[0]+'"><strong>'+card[1]+'</strong><span>'+card[2]+'</span></button>').join('')+'</div><div class="dashboard-hub-note"><strong>DEMO • sem operação real</strong><p>Dados fictícios neste navegador. Sem sincronização entre aparelhos.</p></div>';
+  }
+  // Reuse the only existing receipt and agenda controls. Move them back on departure;
+  // the receipt is still available in the operation header, as before.
+  function moveFlowActions(doc,home){
+    const hub=doc.querySelector('#dashboard-home-hub'),assistant=doc.querySelector('#open-dashboard-assistant'),logout=doc.querySelector('#logout');
+    if(!hub||!assistant||!logout)return;
+    const defs=[['agenda','dashboard-primary-agenda',2,'Agendamento','Consultar agenda'],['receive','receive',3,'Receber veículo','＋ Receber veículo']];
+    for(const [key,id,num,label,original] of defs){
+      const b=doc.getElementById(id);if(!b)continue;
+      const text=b.querySelector('strong');
+      if(home){
+        const slot=hub.querySelector('[data-flow-slot="'+key+'"]');
+        if(slot)slot.replaceWith(b);
+        b.classList.add('dashboard-area','workflow-card');b.dataset.flowNumber=String(num);b.setAttribute('aria-label',num+'. '+label);if(text)text.textContent=label;b.hidden=false;
+      }else if(hub.contains(b)){
+        const slot=doc.createElement('span');slot.dataset.flowSlot=key;b.replaceWith(slot);
+        b.classList.remove('dashboard-area','workflow-card');delete b.dataset.flowNumber;b.removeAttribute('aria-label');if(text)text.textContent=original;
+        if(key==='receive')assistant.parentNode.insertBefore(b,assistant);else logout.parentNode.insertBefore(b,logout);
+      }
+    }
   }
   function operationCounts(orders) {
     if (!Array.isArray(orders)) return null;
@@ -63,6 +89,7 @@
     const priorityAgenda = doc.querySelector('#dashboard-primary-agenda'); if(priorityAgenda) priorityAgenda.hidden = !home;
     const hub = doc.querySelector('#dashboard-home-hub');
     if (hub) hub.hidden = !home;
+    if(!home)moveFlowActions(doc,false);
     const daily = doc.querySelector('#owner-day-summary'); if(daily) daily.hidden = !home;
     for (const selector of ['#content', '.toolbar']) {
       const node = doc.querySelector(selector); if (node) node.hidden = home;
@@ -77,7 +104,7 @@
     });
     const more = doc.querySelector('#mobile-more');
     if (more) {
-      const selected = !['home', 'operation', 'agenda', 'history'].includes(view);
+      const selected = !['home', 'customers', 'agenda'].includes(view);
       more.classList.toggle('selected', selected);
       if (selected) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
     }
@@ -85,8 +112,9 @@
   function renderHome(doc,snapshot) {
     const hub = doc.querySelector('#dashboard-home-hub');
     if (hub && hub.dataset.ready !== 'true') { hub.innerHTML = homeHtml(); hub.dataset.ready = 'true'; }
-    const daily = doc.querySelector('#owner-day-summary'); const receiveButton=doc.querySelector('#receive');
-    if(daily&&receiveButton&&daily.parentNode!==receiveButton.parentNode)receiveButton.parentNode.insertBefore(daily,receiveButton);
+    const daily = doc.querySelector('#owner-day-summary'); const assistant=doc.querySelector('#open-dashboard-assistant');
+    if(daily&&assistant&&daily.parentNode!==assistant.parentNode)assistant.parentNode.insertBefore(daily,assistant);
+    moveFlowActions(doc,true);
     if(daily)daily.hidden=false;
     updateDaySummary(doc,snapshot);
     for (const selector of ['#metrics', '#agenda-tools', '#finance-tabs', '#finance-tools', '#expense-tools', '#cash-tools', '#customer-tools', '#contact-tools', '#report-tools', '#history-tools', '#operation-summary', '#overview-dashboard', '#operation-filters', '.stage-filter', '#search', '#calendar-notice']) {
