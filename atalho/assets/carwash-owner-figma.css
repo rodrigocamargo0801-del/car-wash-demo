@@ -1,0 +1,63 @@
+/* Figma 01 Dono desktop / 02 Dono celular; Canva: cartões leves e hierarquia clara.
+   Escopo: navegação e início. Nenhuma regra de negócio modificada. */
+aside nav .owner-nav-group { display:block; margin:12px 0 2px; padding:0 10px; color:#4b6584; font-size:11px; font-weight:750; line-height:1.4; text-transform:uppercase; letter-spacing:.045em; }
+aside nav button[data-view] { min-height:44px; }
+#mobile-menu .owner-nav-group { grid-column:1 / -1; display:block; color:#4b6584; font-size:12px; font-weight:750; text-transform:uppercase; margin:10px 0 2px; }
+#mobile-menu .mobile-menu-options > button { min-height:48px; }
+[data-dashboard-view="home"] main > header { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:12px; padding:16px 0; min-height:0; background:transparent; background-image:none; border:0; box-shadow:none; border-radius:0; margin:0 0 12px; position:relative; }
+[data-dashboard-view="home"] main > header::before { display:none; }
+[data-dashboard-view="home"] main > header > div { grid-column:1 / -1; min-width:0; width:auto; }
+[data-dashboard-view="home"] main > header > div > * { background:transparent; }
+[data-dashboard-view="home"] main > header #title { color:#102b4d; font-size:clamp(27px,3vw,34px); line-height:1.25; overflow-wrap:anywhere; margin:6px 0 8px; }
+[data-dashboard-view="home"] main > header p { color:#4b6584; font-size:15px; line-height:1.5; }
+[data-dashboard-view="home"] main > header button.owner-priority { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px; background:white; color:#102b4d; border:1px solid #d6e4f5; border-radius:12px; padding:16px; min-height:105px; min-width:0; max-width:none; width:100%; height:auto; text-align:left; white-space:normal; overflow-wrap:anywhere; box-sizing:border-box; }
+[data-dashboard-view="home"] main > header button.owner-priority strong { font-size:18px; line-height:1.3; }
+[data-dashboard-view="home"] main > header button.owner-priority .owner-priority-caption { color:#4b6584; font-size:13px; font-weight:400; line-height:1.35; }
+[data-dashboard-view="home"] main > header #receive { background:#075bd8; color:#fff; border-color:#075bd8; }
+[data-dashboard-view="home"] main > header #receive .owner-priority-caption { color:#fff; }
+[data-dashboard-view="home"] main > header button.owner-priority:not(#receive):hover { color:#102b4d; background:#eaf3ff; border-color:#075bd8; }
+[data-dashboard-view="home"] main > header #receive:hover { background:#0644a2; border-color:#0644a2; }
+[data-dashboard-view="home"] main > header #logout { grid-column:3; justify-self:end; min-height:44px; }
+.owner-priority-caption { display:none; }
+[data-dashboard-view="home"] main > header .owner-priority-caption { display:block; }
+#dashboard-primary-agenda[hidden] { display:none !important; }
+[data-dashboard-view="home"] .dashboard-hub-title { color:#102b4d; font-size:22px; margin:8px 0 14px; }
+[data-dashboard-view="home"] .dashboard-hub-grid { gap:12px; }
+[data-dashboard-view="home"] button.dashboard-area { border:1px solid #d6e4f5; border-radius:12px; min-height:112px; min-width:0; padding:16px; gap:8px; color:#102b4d; overflow-wrap:anywhere; white-space:normal; }
+[data-dashboard-view="home"] button.dashboard-area strong { font-size:18px; line-height:1.3; padding:0; }
+[data-dashboard-view="home"] .dashboard-area-number { display:none; }
+[data-dashboard-view="home"] .dashboard-area > span:not(.dashboard-area-number):not(.dashboard-area-link) { color:#4b6584; }
+[data-dashboard-view="home"] .dashboard-hub-note { background:#eaf3ff; padding:12px; margin-top:14px; border-radius:12px; color:#075bd8; }
+[data-dashboard-view="home"] .dashboard-hub-note p { color:#4b6584; margin:5px 0 0; line-height:1.4; }
+@media(max-width:600px) {
+  aside nav .owner-nav-group { display:none; }
+  [data-dashboard-view] aside nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  [data-dashboard-view] aside nav button[data-view]:not([data-view="home"]):not([data-view="agenda"]):not([data-view="operation"]):not([data-view="history"]) { display:none; }
+  [data-dashboard-view] aside nav button[data-view="home"], [data-dashboard-view] aside nav button[data-view="agenda"], [data-dashboard-view] aside nav button[data-view="operation"], [data-dashboard-view] aside nav button[data-view="history"], [data-dashboard-view] aside nav button#mobile-more { display:flex; min-width:0; min-height:54px; }
+  [data-dashboard-view] aside nav button span { font-size:11px; line-height:1.2; }
+  [data-dashboard-view="home"] main > header { grid-template-columns:minmax(0,1fr); padding:10px 0 8px; gap:10px; }
+  [data-dashboard-view="home"] main > header > div { grid-column:1; order:0; }
+  [data-dashboard-view="home"] main > header #receive { order:1; }
+  [data-dashboard-view="home"] main > header #open-dashboard-assistant { order:2; }
+  [data-dashboard-view="home"] main > header #dashboard-primary-agenda { order:3; }
+  [data-dashboard-view="home"] main > header button.owner-priority { min-height:52px; padding:14px 16px; }
+  [data-dashboard-view="home"] main > header button.owner-priority strong { font-size:16px; }
+  [data-dashboard-view="home"] main > header button.owner-priority .owner-priority-caption { display:none; }
+  [data-dashboard-view="home"] main > header #logout { grid-column:1; order:4; }
+  [data-dashboard-view="home"] .dashboard-hub-title { font-size:19px; }
+  [data-dashboard-view="home"] .dashboard-hub-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  [data-dashboard-view="home"] button.dashboard-area { padding:12px; min-height:110px; }
+  [data-dashboard-view="home"] button.dashboard-area strong { font-size:16px; }
+}
+@media(max-width:320px) { [data-dashboard-view="home"] .dashboard-hub-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Same DOM order as the visual priority sequence on both desktop and mobile. */
+.owner-mobile-logo {display:none;}
+@media(max-width:600px){
+ .app-topbar {gap:8px; padding-inline:12px;}
+ .app-topbar .owner-mobile-logo {display:block; width:88px;height:auto; max-height:32px; object-fit:contain; flex:0 0 88px;}
+ .app-topbar .topbar-unit {min-width:0; flex:1 1 auto;}
+ .app-topbar #unit-name {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ .app-topbar #connection-status {flex:0 0 auto;}
+ .app-topbar .topbar-date {display:none;}
+}

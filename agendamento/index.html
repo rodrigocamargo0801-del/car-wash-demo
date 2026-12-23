@@ -7,53 +7,55 @@
   <meta name="description" content="Demonstração de agendamento do Lava Rápido Car Wash. Não confirma reservas reais.">
   <title>Agendamento | Car Wash DEMO</title>
   <style>
-    :root{color-scheme:light;--ink:#102f5c;--muted:#315f99;--brand:#075bd8;--brand-dark:#0644a2;--pale:#edf5ff;--paper:#edf5ff;--line:#c5d9f3;--white:#fff;--shadow:0 18px 48px rgba(16,47,92,.1)}
+    :root{color-scheme:light;--ink:#102b4d;--muted:#4b6584;--brand:#075bd8;--brand-dark:#0644a2;--paper:#f5f9ff;--pale:#eaf3ff;--line:#d6e4f5;--white:#fff}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-    a{color:var(--brand-dark)}
+    [hidden]{display:none!important}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:var(--brand);font-weight:700}
     button,input,select{font:inherit}
+    button:disabled{cursor:not-allowed;opacity:.6}
     .skip{position:absolute;left:1rem;top:-5rem;background:var(--white);padding:.75rem 1rem;border-radius:.5rem;z-index:2}
     .skip:focus{top:1rem}
-    header{background:linear-gradient(120deg,#eaf2ff,#d9e8ff);color:var(--ink);padding:1.15rem max(1.25rem,calc((100vw - 1060px)/2))}
-    .brand{display:flex;align-items:center;gap:.8rem;font-weight:750;letter-spacing:.01em}
-    .brand-logo{display:block;width:3.25rem;height:3.25rem;object-fit:contain;border-radius:.65rem;background:#fff}
-    header small{display:block;color:#315f99;font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:.7rem}
-    main{max-width:1060px;margin:2.3rem auto;padding:0 1.25rem 3rem}
-    .hero{margin:0 auto 1.5rem;max-width:760px;text-align:center}
-    .eyebrow{display:inline-block;margin:0 0 .45rem;color:var(--brand);font-size:.77rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
-    h1{margin:.2rem 0 .65rem;font-size:clamp(2rem,5vw,3.35rem);line-height:1.08;letter-spacing:-.04em}
-    .hero p{margin:0;color:var(--muted);font-size:1.08rem}
-    .demo-notice{display:flex;align-items:flex-start;gap:.75rem;margin:1.5rem auto;max-width:760px;border:1px solid var(--line);border-radius:1rem;background:var(--pale);padding:1rem 1.1rem;color:#164c91}
-    .demo-notice strong{display:block;margin-bottom:.12rem}
-    .notice-icon{font-size:1.2rem;line-height:1.5;color:var(--brand)}
-    .layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:1.2rem;align-items:start}
-    .card{background:var(--white);border:1px solid var(--line);border-radius:1.1rem;box-shadow:var(--shadow)}
-    form{padding:clamp(1.1rem,3vw,2rem)}
-    h2{margin:0 0 1.1rem;font-size:1.25rem;letter-spacing:-.02em}
-    .fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-    label{display:grid;gap:.4rem;font-weight:650;font-size:.91rem;min-width:0}
+    header,main,footer{max-width:610px;margin:auto;padding:0 16px}
+    header{padding-top:16px}
+    .brand{display:flex;align-items:center;gap:10px;padding:10px;background:#fff;border-radius:12px;min-height:52px;flex-wrap:wrap}
+    .brand-logo{display:block;width:28px;height:28px;object-fit:contain;border-radius:5px}
+    .brand-name{font-size:22px;color:var(--brand);font-weight:750}
+    header small{color:var(--muted);font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:11px}
+    main{padding-top:12px;padding-bottom:12px}
+    .hero h1{margin:0 0 8px;font-size:28px;line-height:1.3;letter-spacing:-.025em}
+    .hero p{margin:0 0 12px;color:var(--muted);font-size:15px}
+    .demo-notice{border-radius:12px;background:var(--pale);padding:12px;color:var(--muted);font-size:12px;line-height:1.35}
+    .demo-notice strong{display:block;margin-bottom:4px;font-size:14px;color:var(--brand)}
+    form{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+    .step{min-width:0}
+    .step-one{order:1}.step-two{order:2}.availability-status{order:3}.step-three{order:4}.actions{order:5}.confirmation{order:6}
+    h2{margin:0 0 10px;font-size:18px;letter-spacing:-.01em}
+    .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;color:var(--muted)}
     .wide{grid-column:1/-1}
-    input,select{width:100%;min-height:3rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:.65rem;background:#fff;color:var(--ink)}
+    input,select{appearance:auto;width:100%;min-width:0;max-width:100%;min-height:32px;border:0;background:#fff;color:var(--ink);font-size:17px;font-weight:400;padding:2px 0;text-overflow:ellipsis}
     input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-    .hint{display:block;color:var(--muted);font-size:.83rem;font-weight:450}
-    .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.3rem}
-    button{min-height:3rem;border:0;border-radius:.7rem;padding:.7rem 1rem;font-weight:700;cursor:pointer}
-    .primary{background:var(--brand);color:white}
-    .primary:hover{background:var(--brand-dark)}
-    .secondary{background:var(--pale);color:var(--brand-dark)}
-    .side{padding:1.4rem}
-    .side h2{margin-bottom:.55rem}
-    .side p,.side li{color:var(--muted);font-size:.93rem}
-    .side ul{padding-left:1.25rem;margin:.75rem 0 1rem}
-    .side li+li{margin-top:.45rem}
-    .status{margin-top:1rem;padding:1rem;border-radius:.8rem;background:var(--pale);border:1px solid var(--line)}
-    .status[hidden]{display:none}
-    .status h2{margin:0 0 .45rem;color:var(--brand-dark)}
-    .status p{margin:.3rem 0;color:var(--ink);overflow-wrap:anywhere}
-    .status .small{margin-top:.75rem;color:var(--muted);font-size:.88rem}
-    footer{max-width:1060px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted);font-size:.83rem}
-    @media(max-width:720px){main{margin:1.6rem auto}.layout{grid-template-columns:1fr}.side{order:2}}
-    @media(max-width:460px){.fields{grid-template-columns:1fr}.wide{grid-column:auto}.actions>*{width:100%}.demo-notice{padding:.85rem}}
+    .hint{margin:6px 2px 0;color:var(--muted);font-size:12px}
+    .summary{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px}
+    .summary strong{display:block;color:var(--ink);font-size:17px;overflow-wrap:anywhere}
+    .summary p{margin:4px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+    .summary .small{font-size:12px}
+    .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+    button{min-height:44px;border:0;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer}
+    .primary{flex:0 0 100%;background:var(--brand);color:#fff;min-height:52px;padding:14px 16px;text-align:left;font-size:15px}
+    .primary:not(:disabled):hover{background:var(--brand-dark)}
+    .secondary{color:var(--brand);background:transparent;padding:4px;min-height:44px;font-size:13px}
+    #retry-availability{background:var(--pale);padding:10px 12px}
+    .panel-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;text-decoration:none}
+    .panel-link:hover{text-decoration:underline}
+    .status{margin:0;padding:10px 12px;border-radius:12px;background:var(--pale);border:1px solid var(--line);color:var(--ink);font-size:13px;overflow-wrap:anywhere}
+    .status h2{margin:0 0 4px;color:var(--brand-dark)}
+    .status p{margin:4px 0;overflow-wrap:anywhere}
+    .status .small{color:var(--muted);font-size:12px}
+    .availability-status[data-state="problem"]{background:#fff8e9;color:#70420a;border-color:#e4c990}
+    footer{padding-bottom:20px;color:var(--muted);font-size:12px}
+    @media(max-width:340px){.fields{grid-template-columns:1fr}.wide{grid-column:auto}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -61,62 +63,61 @@
   <iframe id="app-source" src="../atalho/lavia.html" title="Agenda local da demonstração Car Wash" aria-hidden="true" tabindex="-1" hidden></iframe>
   <a class="skip" href="#booking">Pular para o formulário</a>
   <header>
-    <div class="brand"><img class="brand-logo" src="../atalho/assets/carwash-logo11-approved.png" alt="Logo Car Wash"><span>Car Wash<small>Lava Rápido · demonstração</small></span></div>
+    <div class="brand"><img class="brand-logo" src="../atalho/assets/carwash-logo11-approved.png" alt=""><span class="brand-name">Car Wash</span><small>Demonstração</small></div>
   </header>
   <main id="booking">
     <section class="hero" aria-labelledby="page-title">
-      <p class="eyebrow">Agendamento online</p>
-      <h1 id="page-title">Escolha seu próximo cuidado</h1>
-      <p>Selecione um serviço e um horário para conhecer o fluxo de agendamento.</p>
+      <h1 id="page-title">Agende seu horário</h1>
+      <p>Escolha o serviço, a data e um horário disponível.</p>
     </section>
     <aside class="demo-notice" aria-label="Aviso importante">
-      <span class="notice-icon" aria-hidden="true">ⓘ</span>
-      <div><strong>Demonstração conectada ao app neste navegador.</strong>Ao confirmar, uma reserva fictícia aparece na Agenda local do aplicativo. Nada é enviado a um servidor e nenhuma reserva real é criada. Use somente dados de demonstração.</div>
+      <strong>Simulação gratuita</strong>
+      Nada é enviado a um servidor. A reserva é fictícia, somente neste navegador, sem cobrança nem atendimento real.
     </aside>
-    <div class="layout">
-      <form class="card" id="booking-form">
-        <h2>Agendar na demonstração</h2>
+    <form id="booking-form" aria-label="Agendamento demonstrativo">
+      <section class="step step-one" aria-labelledby="service-heading">
+        <h2 id="service-heading">1 · Escolha o serviço</h2>
+        <label for="service">Serviço
+          <select id="service" name="service" required disabled>
+            <option value="" selected disabled>Carregando serviços…</option>
+          </select>
+        </label>
+      </section>
+      <section class="step step-two" aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading">2 · Escolha data e horário</h2>
         <div class="fields">
-          <label class="wide" for="service">Serviço
-            <select id="service" name="service" required>
-              <option value="" selected disabled>Carregando serviços do app…</option>
-            </select>
-          </label>
           <label for="date">Data
-            <input id="date" name="date" type="date" required>
-            <span class="hint">A agenda do app verifica horários livres nesta demonstração.</span>
+            <input id="date" name="date" type="date" required disabled>
           </label>
           <label for="time">Horário
-            <select id="time" name="time" required>
+            <select id="time" name="time" aria-describedby="slot-hint" required disabled>
               <option value="" selected disabled>Selecione</option>
-              <option>09:00</option><option>10:00</option><option>11:00</option>
-              <option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option>
             </select>
-            <span class="hint">Horários livres conforme a Agenda fictícia do app.</span>
           </label>
         </div>
-        <div class="actions">
-          <button class="primary" id="submit-booking" type="submit" disabled>Criar reserva demonstrativa</button>
-          <button class="secondary" id="retry-availability" type="button" hidden>Tentar novamente</button>
-          <button class="secondary" id="clear-form" type="button">Limpar</button>
+        <p id="slot-hint" class="hint">Horários livres conforme a Agenda fictícia do app.</p>
+      </section>
+      <section class="step step-three" aria-labelledby="review-heading">
+        <h2 id="review-heading">3 · Confira antes de confirmar</h2>
+        <div class="summary" id="selection-summary" aria-live="polite" aria-atomic="true">
+          <strong id="summary-service">Nenhum serviço selecionado</strong>
+          <p id="summary-details">Escolha serviço, data e horário disponíveis.</p>
+          <p class="small">Valores ilustrativos, sem cobrança.</p>
         </div>
-        <section class="status" id="confirmation" aria-live="polite" aria-atomic="true" hidden>
-          <h2>Reserva demonstrativa criada</h2>
-          <p id="confirmation-details"></p>
-          <p class="small">A reserva fictícia foi gravada somente na Agenda local do app, neste mesmo navegador. Não representa atendimento real nem é sincronizada entre dispositivos.</p><p><a href="../atalho/lavia.html" target="_blank" rel="noopener">Abrir o aplicativo de demonstração</a></p>
-        </section>
-      </form>
-      <aside class="card side" aria-labelledby="how-title">
-        <h2 id="how-title">Como funciona</h2>
-        <ul>
-          <li>Escolha uma opção de serviço e preencha data e horário.</li>
-          <li>A página consulta os serviços e horários fictícios do app.</li>
-          <li>Ao confirmar, o compromisso entra na Agenda local do app neste mesmo navegador.</li>
-        </ul>
-        <p>O fluxo serve para apresentar a conexão entre o link do Instagram e a Agenda do app. Usa apenas dados fictícios e armazenamento local no navegador; não há integração com operação real, pagamento ou mensagens.</p>
-        <p><a href="../atalho/lavia.html">Abrir a DEMO do Car Wash</a></p>
-      </aside>
-    </div>
+      </section>
+      <div class="actions">
+        <button class="primary" id="submit-booking" type="submit" disabled>Confirmar reserva fictícia</button>
+        <button class="secondary" id="retry-availability" type="button" hidden>Tentar novamente</button>
+        <button class="secondary" id="clear-form" type="button">Limpar escolha</button>
+        <a class="panel-link" href="../atalho/lavia.html">Abrir painel DEMO</a>
+      </div>
+      <section class="status confirmation" id="confirmation" aria-live="polite" aria-atomic="true" hidden>
+        <h2>Reserva demonstrativa criada</h2>
+        <p id="confirmation-details"></p>
+        <p class="small">A reserva fictícia foi gravada somente na Agenda local do app, neste mesmo navegador. Não representa atendimento real nem é sincronizada entre dispositivos.</p>
+        <p><a href="../atalho/lavia.html" target="_blank" rel="noopener">Abrir o aplicativo de demonstração</a></p>
+      </section>
+    </form>
   </main>
   <footer>Car Wash · Fluxo de demonstração conectado localmente · Dados fictícios, sem cobrança ou reserva real.</footer>
   <script>
@@ -131,16 +132,45 @@
       const retryBtn=document.querySelector('#retry-availability');
       const confirmation=document.querySelector('#confirmation');
       const appStatus=document.createElement('p');
-      appStatus.className='status';
+      appStatus.className='status availability-status';
       appStatus.setAttribute('role','status');
       appStatus.setAttribute('aria-live','polite');
       appStatus.textContent='Carregando a Agenda fictícia do aplicativo…';
       form.prepend(appStatus);
       const setBusy=busy=>{form.setAttribute('aria-busy',busy?'true':'false');};
-      const showRetry=show=>{if(!retryBtn)return;retryBtn.hidden=!show;retryBtn.disabled=!show;};
+      const showRetry=show=>{if(!retryBtn)return;retryBtn.hidden=!show;retryBtn.disabled=!show||operationPending;};
       const messageType='lavia-public-booking-demo-v1';
       let config=null,catalogRevision=null,currentAvailability=null,bridgeInstalling=false;
-      let availabilityRequest=0;
+      let availabilityRequest=0,availabilityKey=null,operationPending=false;
+      const clearBtn=document.querySelector('#clear-form');
+      const selectionKey=()=>JSON.stringify([date.value,service.value]);
+      const readySlots=()=>availabilityKey===selectionKey()&&Boolean(currentAvailability?.slots?.length);
+      const money=amount=>Number.isInteger(amount)&&amount>=0?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(amount/100):null;
+      const durationLabel=duration=>Number.isInteger(duration)&&duration>0?duration+' min':null;
+      const updateSummary=()=>{
+        const title=document.querySelector('#summary-service'),details=document.querySelector('#summary-details');
+        const catalogRow=config?.services?.find(item=>item.id===service.value&&item.active);
+        const selected=readySlots()&&currentAvailability?.service?.id===service.value?currentAvailability.service:null;
+        const row=selected&&Number.isInteger(selected.amount)&&Number.isInteger(selected.duration)?selected:(!readySlots()||currentAvailability.catalog_revision===catalogRevision?catalogRow:null);
+        title.textContent=row?.name||catalogRow?.name||'Nenhum serviço selecionado';
+        if(!readySlots()||!time.value||!currentAvailability.slots.some(slot=>slot.time===time.value)){
+          details.textContent='Escolha uma data e um horário disponíveis.';return;
+        }
+        const parts=[brazilDateLabel(date.value),time.value];
+        parts.push(durationLabel(row?.duration)||'Duração não informada',money(row?.amount)||'Valor não informado');
+        details.textContent=parts.join(' · ');
+      };
+      const updateBookingControls=()=>{
+        time.disabled=operationPending||!readySlots();
+        submit.disabled=operationPending||!readySlots()||!time.value;
+        updateSummary();
+      };
+      const setOperationPending=busy=>{
+        operationPending=busy;
+        service.disabled=busy||!config;date.disabled=busy||!config;clearBtn.disabled=busy;
+        retryBtn.disabled=busy||retryBtn.hidden;
+        updateBookingControls();setBusy(busy);
+      };
       const saoPauloToday=()=>{
         const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
         const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
@@ -167,41 +197,43 @@
         items.forEach(item=>select.add(new Option(item.label,item.value)));
       };
       const findFirstDay=async()=>{
-        const startDay=shiftDay(saoPauloToday(),2);
-        for(let i=0;i<Math.min(Number(config.horizon_days)||60,180);i++){
+        const startDay=date.min;
+        for(let i=0;i<=Math.min(Number(config.horizon_days)||60,180);i++){
           const candidate=shiftDay(startDay,i);
           const answer=await callApp('availability',{day:candidate,service:service.value});
           if(answer.slots&&answer.slots.length)return candidate;
         }
-        throw new Error('Não encontrei uma data livre na agenda demonstrativa atual.');
+        return startDay;
       };
-      const refreshTimes=async()=>{
+      const refreshTimes=async(statusPrefix='')=>{
         const request=++availabilityRequest;
-        currentAvailability=null;
+        const day=date.value,serviceId=service.value,key=selectionKey();
+        const status=(message,state='normal')=>{appStatus.textContent=statusPrefix?statusPrefix+' '+message:message;appStatus.dataset.state=state;};
+        currentAvailability=null;availabilityKey=null;
         options(time,'Consultando horários…',[]);
-        time.disabled=true;submit.disabled=true;showRetry(false);
-        if(!config||!service.value||!date.value)return;
-        setBusy(true);
+        time.disabled=true;submit.disabled=true;showRetry(false);updateSummary();
+        if(!config||!serviceId||!day){options(time,'Escolha o serviço e a data',[]);status('Escolha o serviço e a data.');if(!operationPending)setBusy(false);return;}
+        status('Consultando horários disponíveis…');setBusy(true);
         try{
-          const answer=await callApp('availability',{day:date.value,service:service.value});
-          if(request!==availabilityRequest)return;
-          currentAvailability=answer;
+          const answer=await callApp('availability',{day,service:serviceId});
+          if(request!==availabilityRequest||key!==selectionKey())return;
+          currentAvailability=answer;availabilityKey=key;
           if(!answer.slots?.length){
             options(time,'Sem horário livre nesta data',[]);
-            appStatus.textContent=answer.reason||'Escolha outra data da demonstração.';
+            status(answer.reason||'Nenhum horário livre. Escolha outra data.','problem');
             if(answer.unavailable||answer.status===503||/indispon|configur/i.test(answer.reason||''))showRetry(true);
             return;
           }
-          options(time,'Escolha um horário',answer.slots.map(slot=>({value:slot.time,label:slot.time+' · disponível na demonstração'})));
-          time.disabled=false;submit.disabled=false;showRetry(false);
-          appStatus.textContent='Serviços e disponibilidade carregados da Agenda local do app.';
+          options(time,'Escolha um horário',answer.slots.map(slot=>({value:slot.time,label:slot.time})));
+          updateBookingControls();showRetry(false);
+          status('Serviços e disponibilidade carregados da Agenda local do app.');
         }catch(error){
-          if(request!==availabilityRequest)return;
+          if(request!==availabilityRequest||key!==selectionKey())return;
           options(time,'Não foi possível consultar a agenda',[]);
-          appStatus.textContent=(error.message||'Falha ao consultar a demonstração.')+' Use "Tentar novamente" para consultar os horários; nenhuma reserva foi criada.';
+          status((error.message||'Falha ao consultar a demonstração.')+' Use "Tentar novamente" para consultar os horários.','problem');
           showRetry(true);
         }finally{
-          if(request===availabilityRequest)setBusy(false);
+          if(request===availabilityRequest&&!operationPending)setBusy(false);
         }
       };
       const finishInit=async()=>{
@@ -213,7 +245,7 @@
           if(!services.length)throw new Error('O app não tem serviços fictícios ativos para demonstrar.');
           options(service,'Selecione um serviço do app',services.map(item=>({
             value:item.id,
-            label:item.name+' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.amount/100)+' · '+item.duration+' min'
+            label:[item.name,money(item.amount)].filter(Boolean).join(' · ')
           })));
           service.disabled=false;
           service.selectedIndex=1;
@@ -224,6 +256,7 @@
           appStatus.textContent='Agenda local do app conectada para esta demonstração. Nenhum dado real será enviado.';
           await refreshTimes();
         }catch(error){
+          config=null;catalogRevision=null;currentAvailability=null;updateSummary();appStatus.dataset.state='problem';
           appStatus.textContent=(error.message||'Não foi possível conectar à Agenda da demonstração.')+' Use "Tentar novamente" para consultar os horários.';
           service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
           showRetry(true);
@@ -247,8 +280,9 @@
           bridge.src=new URL('../atalho/assets/lavia-booking-demo-bridge.js?v=1e84e17',frame.contentWindow.location.href).href;
           bridge.onload=()=>{void finishInit();};
           bridge.onerror=()=>{
+            bridge.remove();
             bridgeInstalling=false;
-            setBusy(false);
+            setBusy(false);appStatus.dataset.state='problem';
             appStatus.textContent='Não consegui carregar a ponte local do app. Use "Tentar novamente" para consultar os horários.';
             service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
             showRetry(true);
@@ -256,29 +290,35 @@
           doc.head.appendChild(bridge);
         }catch(error){
           bridgeInstalling=false;
-          setBusy(false);
+          setBusy(false);appStatus.dataset.state='problem';
           appStatus.textContent=(error.message||'Não foi possível abrir a Agenda da demonstração.')+' Use "Tentar novamente" para consultar os horários.';
           service.disabled=true;date.disabled=true;time.disabled=true;submit.disabled=true;
           showRetry(true);
         }
       };
       if(retryBtn)retryBtn.addEventListener('click',()=>{
+        if(operationPending)return;
         confirmation.hidden=true;
         if(!config){void initialize(true);}else{void refreshTimes();}
       });
       frame.addEventListener('load',initialize);
       try{if(frame.contentDocument?.readyState==='complete'&&frame.contentWindow.location.origin===location.origin)initialize()}catch{}
-      service.addEventListener('change',()=>{void refreshTimes()});
-      date.addEventListener('change',()=>{void refreshTimes()});
+      const selectionChanged=()=>{if(operationPending)return;confirmation.hidden=true;void refreshTimes();};
+      service.addEventListener('change',selectionChanged);
+      date.addEventListener('change',selectionChanged);
+      time.addEventListener('change',()=>{if(operationPending)return;confirmation.hidden=true;updateBookingControls();});
       form.addEventListener('submit',async event=>{
         event.preventDefault();
-        if(!form.reportValidity()||!config||!currentAvailability)return;
-        submit.disabled=true;
+        if(operationPending||submit.disabled||!form.reportValidity()||!config||!readySlots())return;
+        const selected={day:date.value,service:service.value,time:time.value};
+        setOperationPending(true);confirmation.hidden=true;
+        let resultStatus='';
         try{
-          const fresh=await callApp('availability',{day:date.value,service:service.value});
-          const slot=fresh.slots?.find(item=>item.time===time.value);
+          const fresh=await callApp('availability',{day:selected.day,service:selected.service});
+          if(selectionKey()!==JSON.stringify([selected.day,selected.service])||time.value!==selected.time)throw new Error('A seleção mudou. Confira os horários novamente.');
+          const slot=fresh.slots?.find(item=>item.time===selected.time);
           if(!slot)throw new Error('Esse horário acabou de ficar indisponível. Escolha um dos horários atuais.');
-          const serviceRow=config.services.find(item=>item.id===service.value);
+          const serviceRow=config.services.find(item=>item.id===selected.service);
           if(!serviceRow)throw new Error('O serviço não está mais ativo na demonstração.');
           const plate='DEM'+Math.floor(Math.random()*10)+'A'+String(Math.floor(Math.random()*100)).padStart(2,'0');
           const saved=await callApp('create',{
@@ -289,8 +329,8 @@
             model:'Veículo ilustrativo',
             notes:'Agendamento fictício criado pelo link público de demonstração. Sem atendimento real.',
             contact_id:null,
-            day:date.value,
-            time:time.value,
+            day:selected.day,
+            time:selected.time,
             service:serviceRow.id,
             bay:slot.bays[0],
             catalog_revision:fresh.catalog_revision,
@@ -298,23 +338,26 @@
           });
           document.querySelector('#confirmation-details').textContent=serviceRow.name+' · '+brazilDateLabel(saved.local_day)+' às '+saved.local_time+'.';
           confirmation.hidden=false;
-          appStatus.textContent='Reserva demonstrativa salva na Agenda local do aplicativo.';
+          resultStatus='Reserva demonstrativa salva na Agenda local do aplicativo.';
+          appStatus.textContent=resultStatus;
           confirmation.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
         }catch(error){
-          appStatus.textContent=error.message||'Não foi possível salvar a reserva de demonstração.';
-          await refreshTimes();
+          resultStatus=error.message||'Não foi possível confirmar a reserva de demonstração.';
+          appStatus.textContent=resultStatus;
         }finally{
-          if(!confirmation.hidden)submit.disabled=true;
+          try{await refreshTimes(resultStatus);}finally{setOperationPending(false);}
         }
       });
-      document.querySelector('#clear-form').addEventListener('click',async()=>{
-        form.reset();confirmation.hidden=true;
-        if(config&&service.options.length>1){
+      clearBtn.addEventListener('click',async()=>{
+        if(operationPending||!config)return;
+        setOperationPending(true);++availabilityRequest;
+        currentAvailability=null;availabilityKey=null;confirmation.hidden=true;
+        try{
+          form.reset();
           service.selectedIndex=1;
-          try{date.value=await findFirstDay()}catch(error){appStatus.textContent=error.message}
+          date.value=await findFirstDay();
           await refreshTimes();
-        }
-        service.focus();
+        }catch(error){await refreshTimes(error.message);}finally{setOperationPending(false);service.focus();}
       });
     })();
   </script>

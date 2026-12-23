@@ -2,15 +2,15 @@
 (function (root) {
   'use strict';
   const cards = Object.freeze([
-    ['operation', 'Pátio', 'Etapas dos veículos e fila de atendimento.', 'Abrir pátio'],
-    ['agenda', 'Agenda', 'Reservas, datas e horários da unidade.', 'Abrir agenda'],
-    ['history', 'Ordens de serviço', 'Consultar atendimentos, registros e fotos.', 'Consultar OS'],
-    ['reports', 'Indicadores', 'Resultados e comparações por período.', 'Ver indicadores'],
-    ['finance', 'Financeiro', 'Recebimentos, despesas e caixa separados.', 'Abrir financeiro'],
-    ['customers', 'Clientes e veículos', 'Contatos e histórico de visitas.', 'Consultar cadastros']
+    ['operation', 'Pátio', 'Acompanhe as etapas de cada veículo.', 'Abrir pátio'],
+    ['history', 'Ordens de serviço', 'Consulte atendimentos, registros e fotos.', 'Consultar OS'],
+    ['customers', 'Clientes e veículos', 'Cadastros e histórico de visitas.', 'Consultar cadastros'],
+    ['finance', 'Financeiro', 'Recebimentos, despesas e caixa.', 'Abrir financeiro'],
+    ['reports', 'Indicadores', 'Resumos de resultados por período.', 'Ver indicadores'],
+    ['settings', 'Configurações', 'Unidade, serviços, preços e horários.', 'Abrir configurações']
   ].map(Object.freeze));
   const descriptions = Object.freeze({
-    home: 'Comece pelo que precisa. Escolha uma área abaixo.',
+    home: 'Escolha o que deseja fazer. Os dados deste exemplo são fictícios.',
     operation: 'A operação do momento tem uma área própria.',
     queue: 'Consulte espera, prioridades e estimativas.',
     agenda: 'Reservas e horários da unidade.',
@@ -19,15 +19,15 @@
     finance: 'Recebimentos, despesas e conferência de caixa.',
     customers: 'Contatos, veículos e histórico de visitas.',
     settings: 'Dados e configurações da unidade.',
-    tests: 'Roteiro manual com 35 verificações para conferência em ambiente DEMO.'
+    tests: 'Roteiro manual com 89 verificações para conferência em ambiente DEMO.'
   });
   function homeHtml() {
-    return '<h2 class="dashboard-hub-title">Escolha uma área</h2><div class="dashboard-hub-grid">' + cards.map((card, index) =>
+    return '<h2 class="dashboard-hub-title">Outras áreas do aplicativo</h2><div class="dashboard-hub-grid">' + cards.map((card, index) =>
       '<button type="button" class="dashboard-area" data-view="' + card[0] + '">' +
       '<span class="dashboard-area-number" aria-hidden="true">0' + (index + 1) + '</span>' +
       '<strong>' + card[1] + '</strong><span>' + card[2] + '</span>' +
       '<span class="dashboard-area-link">' + card[3] + '<span aria-hidden="true">›</span></span></button>'
-    ).join('') + '</div><p class="dashboard-hub-note">Uma área por assunto. Gráficos, valores e listas detalhadas ficam nas abas correspondentes.</p>';
+    ).join('') + '</div><div class="dashboard-hub-note"><strong>DEMO • sem operação real</strong><p>Dados fictícios neste navegador. Sem sincronização entre aparelhos.</p></div>';
   }
   function operationCounts(orders) {
     if (!Array.isArray(orders)) return null;
@@ -45,6 +45,7 @@
     if (tools) toolsOpen = tools.open;
     doc.body.dataset.dashboardView = view;
     const home = view === 'home';
+    const priorityAgenda = doc.querySelector('#dashboard-primary-agenda'); if(priorityAgenda) priorityAgenda.hidden = !home;
     const hub = doc.querySelector('#dashboard-home-hub');
     if (hub) hub.hidden = !home;
     for (const selector of ['#content', '.toolbar']) {
@@ -60,7 +61,7 @@
     });
     const more = doc.querySelector('#mobile-more');
     if (more) {
-      const selected = !['home', 'operation', 'agenda', 'reports'].includes(view);
+      const selected = !['home', 'operation', 'agenda', 'history'].includes(view);
       more.classList.toggle('selected', selected);
       if (selected) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
     }
@@ -72,7 +73,7 @@
       const node = doc.querySelector(selector); if (node) node.hidden = true;
     }
     const receive = doc.querySelector('#receive'); if (receive) receive.hidden = false;
-    const title = doc.querySelector('#title'); if (title) title.textContent = 'Início';
+    const title = doc.querySelector('#title'); if (title) title.textContent = 'Seu lava-rápido hoje';
   }
   function arrangeOperation(doc, orders) {
     const counts = operationCounts(orders), metrics = doc.querySelector('#metrics');
