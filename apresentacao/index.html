@@ -260,8 +260,8 @@
     .mini-box strong { display: block; margin-bottom: 4px; color: var(--ink); }
     .mini-box span { font-size: .9rem; color: var(--muted); }
 
-    /* 10 Areas */
-    .areas-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    /* Fluxo de atendimento e áreas de apoio */
+    .areas-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .area-card {
       background: var(--white); border: 1px solid var(--line); border-radius: 16px;
       padding: 20px; box-shadow: var(--shadow-sm);
@@ -274,8 +274,8 @@
     .area-card h3 { margin: 0 0 6px; font-size: 1rem; }
     .area-card p { margin: 0; font-size: .88rem; color: var(--muted); line-height: 1.48; }
 
-    /* 6-step flow */
-    .steps-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+    /* Áreas fora do fluxo numerado */
+    .steps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
     .step-card {
       background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px 16px;
     }
@@ -337,7 +337,7 @@
 
     @media (max-width: 1080px) {
       .areas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .steps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .screen-stage { grid-template-columns: 1fr; }
     }
     @media (max-width: 1020px) {
@@ -500,11 +500,11 @@
         </div>
 
         <div class="tabs-bar" role="tablist" aria-label="Telas reais do Car Wash">
-          <button type="button" class="tab-btn" role="tab" id="tab-inicio" aria-selected="true" aria-controls="panel-inicio">1. Início</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-patio" aria-selected="false" aria-controls="panel-patio" tabindex="-1">2. Pátio e Boxes</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-ocr" aria-selected="false" aria-controls="panel-ocr" tabindex="-1">3. Leitura local de placa</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-indicadores" aria-selected="false" aria-controls="panel-indicadores" tabindex="-1">4. Resumos e relatórios</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-agendamento" aria-selected="false" aria-controls="panel-agendamento" tabindex="-1">5. Agendamento do Cliente</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-inicio" aria-selected="true" aria-controls="panel-inicio">Início</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-patio" aria-selected="false" aria-controls="panel-patio" tabindex="-1">Pátio e Boxes</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-ocr" aria-selected="false" aria-controls="panel-ocr" tabindex="-1">Leitura local de placa</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-indicadores" aria-selected="false" aria-controls="panel-indicadores" tabindex="-1">Resumos e relatórios</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-agendamento" aria-selected="false" aria-controls="panel-agendamento" tabindex="-1">Agendamento do Cliente</button>
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-inicio" aria-labelledby="tab-inicio">
@@ -514,9 +514,9 @@
           </button>
           <div class="screen-info">
             <h3>Tela inicial limpa, um foco por área</h3>
-            <p>Logo ao abrir, o dono encontra o botão <strong>＋ Receber veículo</strong> e cartões objetivos para ir direto ao Pátio, Agenda, Ordens de Serviço, Indicadores, Financeiro ou Cadastros.</p>
+            <p>Logo ao abrir, o dono encontra o resumo do dia, o botão <strong>＋ Receber veículo</strong> e oito atalhos numerados, do Cadastro aos Indicadores.</p>
             <ul class="screen-points">
-              <li>Navegação lateral no desktop e barra inferior fixa de 5 itens no celular.</li>
+              <li>Menu lateral no computador. No celular: Início, Cadastro, Agenda, Receber e Mais.</li>
               <li>Assistente de consultas e roteiro guiado integrados.</li>
               <li>Aba <strong>Testes</strong> com 89 verificações: 35 da DEMO e 54 roteiros de homologação.</li>
             </ul>
@@ -525,8 +525,8 @@
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-patio" aria-labelledby="tab-patio" hidden>
-          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-02-patio.png?v=a7cc1115" data-zoom-title="Painel do Dono — Pátio e Boxes" data-zoom-desc="Acompanhamento dos veículos em operação, fila de espera e status de retirada em tempo real local.">
-            <img src="assets/tela-02-patio.png?v=a7cc1115" alt="Captura real da tela Pátio e Boxes do Car Wash" loading="lazy">
+          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-02-patio.png?v=c6973bb6" data-zoom-title="Painel do Dono — Pátio e Boxes" data-zoom-desc="Acompanhamento dos veículos em operação, fila de espera e status de retirada em tempo real local.">
+            <img src="assets/tela-02-patio.png?v=c6973bb6" alt="Captura real da tela Pátio e Boxes do Car Wash" loading="lazy">
             <span class="zoom-pill">Ampliar tela</span>
           </button>
           <div class="screen-info">
@@ -542,8 +542,8 @@
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-ocr" aria-labelledby="tab-ocr" hidden>
-          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-03-ocr-placa.png?v=3f282f6d" data-zoom-title="Leitura assistida de placa local (OCR)" data-zoom-desc="Leitura assistida local de placa fictícia ABC1D23, aguardando conferência manual. Nenhuma OS criada.">
-            <img src="assets/tela-03-ocr-placa.png?v=3f282f6d" alt="Captura real da leitura assistida local de placa detectando ABC1D23" loading="lazy">
+          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-03-ocr-placa.png?v=2adcdd10" data-zoom-title="Leitura assistida de placa local (OCR)" data-zoom-desc="Leitura assistida local de placa fictícia ABC1D23, aguardando conferência manual. Nenhuma OS criada.">
+            <img src="assets/tela-03-ocr-placa.png?v=2adcdd10" alt="Captura real da leitura assistida local de placa detectando ABC1D23" loading="lazy">
             <span class="zoom-pill">Ampliar tela</span>
           </button>
           <div class="screen-info">
@@ -559,8 +559,8 @@
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-indicadores" aria-labelledby="tab-indicadores" hidden>
-          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-04-indicadores.png?v=4a80fd86" data-zoom-title="Indicadores — Resumos gerenciais e exportação CSV" data-zoom-desc="Filtros por período e serviço, totais de faturamento e atendimentos, além de exportação CSV local.">
-            <img src="assets/tela-04-indicadores.png?v=4a80fd86" alt="Captura real da tela Indicadores do Car Wash" loading="lazy">
+          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-04-indicadores.png?v=97a13228" data-zoom-title="Indicadores — Resumos gerenciais e exportação CSV" data-zoom-desc="Filtros por período e serviço, totais de faturamento e atendimentos, além de exportação CSV local.">
+            <img src="assets/tela-04-indicadores.png?v=97a13228" alt="Captura real da tela Indicadores do Car Wash" loading="lazy">
             <span class="zoom-pill">Ampliar tela</span>
           </button>
           <div class="screen-info">
@@ -629,38 +629,23 @@
     <section class="block soft-blue" id="areas" tabindex="-1">
       <div class="wrap">
         <div class="head">
-          <span class="kicker">Mapa completo do aplicativo</span>
-          <h2>As 10 áreas do Painel do Dono.</h2>
-          <p>Cada assunto fica no seu lugar para facilitar o treinamento da equipe e acelerar o atendimento diário.</p>
+          <span class="kicker">Mapa do Painel do Dono</span>
+          <h2>O trabalho do dia em 8 etapas.</h2>
+          <p>O Início reúne o resumo diário e os atalhos. Os botões do painel seguem esta sequência para facilitar o treinamento da equipe.</p>
         </div>
-        <div class="areas-grid">
-          <article class="area-card"><span class="area-num">01</span><h3>Início</h3><p>Atalhos rápidos por área e botão de recebimento imediato.</p></article>
-          <article class="area-card"><span class="area-num">02</span><h3>Pátio e Boxes</h3><p>Veículos ativos, aguardando início e prontos para retirada.</p></article>
-          <article class="area-card"><span class="area-num">03</span><h3>Agenda</h3><p>Reservas do dia e da semana, com conversão para atendimento.</p></article>
-          <article class="area-card"><span class="area-num">04</span><h3>Fila</h3><p>Ordem de chegada, prioridades e estimativas do pátio.</p></article>
-          <article class="area-card"><span class="area-num">05</span><h3>Ordens de Serviço</h3><p>Ciclo completo com fotos, etapas, ocorrências e entrega.</p></article>
-          <article class="area-card"><span class="area-num">06</span><h3>Clientes e Veículos</h3><p>Cadastro de contatos, placas e histórico de visitas.</p></article>
-          <article class="area-card"><span class="area-num">07</span><h3>Financeiro</h3><p>PIX, cartão, dinheiro, despesas pagas e conferência de caixa.</p></article>
-          <article class="area-card"><span class="area-num">08</span><h3>Indicadores</h3><p>Resumos gerenciais por período, filtros e exportação CSV.</p></article>
-          <article class="area-card"><span class="area-num">09</span><h3>Serviços Adicionais</h3><p>Catálogo de extras e sugestões para elevar o ticket médio.</p></article>
-          <article class="area-card"><span class="area-num">10</span><h3>Configurações e Testes</h3><p>Ajustes da unidade, catálogo de serviços e roteiro de 89 testes, incluindo homologação separada.</p></article>
+        <div class="areas-grid" aria-label="Oito etapas do fluxo de atendimento">
+          <article class="area-card"><span class="area-num">01</span><h3>Cadastro de clientes e veículos</h3><p>Cadastre contatos e placas e consulte o histórico de visitas.</p></article>
+          <article class="area-card"><span class="area-num">02</span><h3>Agendamento</h3><p>Organize as reservas do dia e da semana, com conversão para atendimento.</p></article>
+          <article class="area-card"><span class="area-num">03</span><h3>Receber veículo</h3><p>Registre a chegada com placa conferida, dados do serviço e fotos.</p></article>
+          <article class="area-card"><span class="area-num">04</span><h3>Fila</h3><p>Organize a ordem de chegada, prioridades e estimativas do pátio.</p></article>
+          <article class="area-card"><span class="area-num">05</span><h3>Pátio e lavagem</h3><p>Acompanhe veículos e boxes pela lavagem, acabamento, qualidade e retirada.</p></article>
+          <article class="area-card"><span class="area-num">06</span><h3>Ordens de serviço e entrega</h3><p>Consulte os atendimentos, fotos, etapas e ocorrências e conclua a entrega conforme as conferências.</p></article>
+          <article class="area-card"><span class="area-num">07</span><h3>Financeiro</h3><p>Acompanhe recebimentos, despesas e conferência de caixa.</p></article>
+          <article class="area-card"><span class="area-num">08</span><h3>Indicadores</h3><p>Consulte resumos por período, filtre serviços e exporte CSV.</p></article>
         </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="wrap">
-        <div class="head">
-          <span class="kicker">Fluxo contínuo</span>
-          <h2>Do primeiro clique ao caixa conferido em 6 etapas.</h2>
-        </div>
-        <div class="steps-grid">
-          <article class="step-card"><span>ETAPA 01</span><h3>Agendamento</h3><p>Cliente escolhe serviço, data e horário livre.</p></article>
-          <article class="step-card"><span>ETAPA 02</span><h3>Recebimento</h3><p>Entrada com placa, leitura assistida e fotos.</p></article>
-          <article class="step-card"><span>ETAPA 03</span><h3>Fila e Boxes</h3><p>Organização visual de quem entra primeiro.</p></article>
-          <article class="step-card"><span>ETAPA 04</span><h3>Lavagem</h3><p>Execução e acabamento acompanhados na ordem de serviço.</p></article>
-          <article class="step-card"><span>ETAPA 05</span><h3>Qualidade</h3><p>Conferência final antes de liberar o carro.</p></article>
-          <article class="step-card"><span>ETAPA 06</span><h3>Caixa e Resumos</h3><p>Fechamento diário e indicadores do período.</p></article>
+        <div class="steps-grid" aria-label="Áreas fora do fluxo numerado">
+          <article class="step-card"><span>FORA DA SEQUÊNCIA</span><h3>Apoio</h3><p>Serviços adicionais, diagnóstico local e recebimento da reserva de ensaio.</p></article>
+          <article class="step-card"><span>FORA DA SEQUÊNCIA</span><h3>Administração</h3><p>Configurações da unidade, catálogo de serviços e aba Testes com 89 roteiros, incluindo homologação separada.</p></article>
         </div>
       </div>
     </section>
