@@ -27,7 +27,7 @@
       --radius: 20px;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
     body {
       margin: 0;
       color: var(--ink);
@@ -38,7 +38,8 @@
     img { max-width: 100%; display: block; }
     a { color: inherit; }
     button { font: inherit; cursor: pointer; }
-    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+    .site-header :focus-visible, .hero :focus-visible, .cta-box :focus-visible, .site-footer :focus-visible { outline-color: var(--cyan); }
     .wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
     .skip {
       position: fixed; left: 16px; top: -80px; z-index: 60;
@@ -89,6 +90,7 @@
       font-weight: 700; padding: 8px 14px;
     }
     .mobile-drawer {
+      display: none;
       background: var(--navy); border-top: 1px solid rgba(255, 255, 255, .1);
       padding: 16px 20px 22px;
     }
@@ -340,6 +342,7 @@
     }
     @media (max-width: 820px) {
       .nav-links { display: none; }
+      .mobile-drawer:not([hidden]) { display: block; max-height: calc(100dvh - 76px); overflow-y: auto; }
       .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
       .hero { padding: 54px 0 60px; }
       .hero-grid, .sides-grid, .split { grid-template-columns: 1fr; gap: 30px; }
@@ -425,7 +428,7 @@
         <div class="head">
           <span class="kicker">Dois lados, uma só jornada</span>
           <h2>Experiência simples para quem agenda. Controle claro para quem opera.</h2>
-          <p>O que o cliente escolhe na página de agendamento chega diretamente à Agenda do painel local, evitando retrabalho e mantendo toda a equipe alinhada.</p>
+          <p>Nesta DEMO, o que o cliente escolhe na página de agendamento chega à Agenda do painel quando ambas as páginas são abertas no mesmo navegador e perfil. A sincronização entre aparelhos ainda depende da integração com o servidor.</p>
         </div>
 
         <div class="sides-grid">
@@ -493,7 +496,7 @@
             <ul class="screen-points">
               <li>Navegação lateral no desktop e barra inferior fixa de 5 itens no celular.</li>
               <li>Assistente de consultas e roteiro guiado integrados.</li>
-              <li>Aba <strong>Testes</strong> com 35 verificações para conferência da DEMO.</li>
+              <li>Aba <strong>Testes</strong> com 89 verificações: 35 da DEMO e 54 roteiros de homologação.</li>
             </ul>
             <a class="btn btn-blue" href="../atalho/lavia.html">Abrir Início na DEMO</a>
           </div>
@@ -618,7 +621,7 @@
           <article class="area-card"><span class="area-num">07</span><h3>Financeiro</h3><p>PIX, cartão, dinheiro, despesas pagas e conferência de caixa.</p></article>
           <article class="area-card"><span class="area-num">08</span><h3>Indicadores</h3><p>Resumos gerenciais por período, filtros e exportação CSV.</p></article>
           <article class="area-card"><span class="area-num">09</span><h3>Serviços Adicionais</h3><p>Catálogo de extras e sugestões para elevar o ticket médio.</p></article>
-          <article class="area-card"><span class="area-num">10</span><h3>Configurações e Testes</h3><p>Ajustes da unidade, catálogo de serviços e roteiro de 35 testes.</p></article>
+          <article class="area-card"><span class="area-num">10</span><h3>Configurações e Testes</h3><p>Ajustes da unidade, catálogo de serviços e roteiro de 89 testes, incluindo homologação separada.</p></article>
         </div>
       </div>
     </section>
@@ -654,7 +657,7 @@
         </div>
 
         <aside class="honest-box" aria-label="Aviso de transparência sobre a versão DEMO">
-          <strong>Transparência sobre esta versão DEMO:</strong> todo o funcionamento desta demonstração acontece localmente no seu navegador com dados fictícios. Não há backend remoto, sincronização entre aparelhos, cobrança real, envio automático de WhatsApp ou integração real com Instagram. Antes de ir para produção, serão definidos servidor, autenticação real, pagamentos e integrações autorizadas.
+          <strong>Transparência sobre esta versão DEMO:</strong> todo o funcionamento desta demonstração acontece localmente no seu navegador com dados fictícios. Não há backend remoto, sincronização entre aparelhos, cobrança real, envio automático de WhatsApp ou integração real com Instagram. Há um protótipo de servidor e banco de dados em homologação separada, ainda sem integração completa com esta DEMO pública. Autenticação real, pagamentos e demais integrações autorizadas serão validados antes da produção.
         </aside>
       </div>
     </section>
@@ -698,6 +701,9 @@
         menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         menuBtn.textContent = open ? 'Fechar' : 'Menu';
       };
+      const mobileViewport = window.matchMedia('(max-width: 820px)');
+      mobileViewport.addEventListener('change', event => { if (!event.matches) setMenu(false); });
+      if (!mobileViewport.matches) setMenu(false);
       menuBtn?.addEventListener('click', () => setMenu(drawer.hidden));
       drawer?.addEventListener('click', e => {
         if (e.target.closest('a')) setMenu(false);
