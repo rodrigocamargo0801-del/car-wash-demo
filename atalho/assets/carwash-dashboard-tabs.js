@@ -21,8 +21,23 @@
     settings: 'Dados e configurações da unidade.',
     tests: 'Roteiro manual com 89 verificações para conferência em ambiente DEMO.'
   });
+  const dayCards=Object.freeze([
+    ['agenda','Agendamentos de hoje','Sem cancelados ou faltas','agenda'],
+    ['active','Carros em andamento','Inclui espera e prontos','operation'],
+    ['ready','Prontos para retirada','Parte dos carros em andamento','operation'],
+    ['received','Recebimentos de hoje','Pagamentos registrados · não lucro','finance']
+  ].map(Object.freeze));
+  function daySummaryHtml(){
+    return '<section id="owner-day-summary" class="owner-day-summary" aria-labelledby="owner-day-title"><div class="owner-day-heading"><div><h2 id="owner-day-title">Resumo do dia</h2><p id="owner-day-clock">Calendário local indisponível</p></div><strong id="owner-day-mode">DEMO · dados fictícios</strong></div><div class="owner-day-grid">'+dayCards.map(([key,label,note,view])=>'<button type="button" class="owner-day-card" data-view="'+view+'" data-day-metric="'+key+'"><span>'+label+'</span><strong data-day-value>Indisponível</strong><small>'+note+'</small><span class="owner-day-link" aria-hidden="true">Consultar ›</span></button>').join('')+'</div></section>';
+  }
+  function updateDaySummary(doc,snapshot){
+    const mode=doc.querySelector('#owner-day-mode'),clock=doc.querySelector('#owner-day-clock');
+    if(mode)mode.textContent=snapshot?.mode||'DEMO · dados fictícios';
+    if(clock)clock.textContent=snapshot?.clock||'Calendário local indisponível';
+    for(const [key] of dayCards){const node=doc.querySelector('[data-day-metric="'+key+'"] [data-day-value]');const value=snapshot?.[key];if(node)node.textContent=value===null||value===undefined?'Indisponível':String(value)}
+  }
   function homeHtml() {
-    return '<h2 class="dashboard-hub-title">Outras áreas do aplicativo</h2><div class="dashboard-hub-grid">' + cards.map((card, index) =>
+    return daySummaryHtml()+'<h2 class="dashboard-hub-title">Outras áreas do aplicativo</h2><div class="dashboard-hub-grid">' + cards.map((card, index) =>
       '<button type="button" class="dashboard-area" data-view="' + card[0] + '">' +
       '<span class="dashboard-area-number" aria-hidden="true">0' + (index + 1) + '</span>' +
       '<strong>' + card[1] + '</strong><span>' + card[2] + '</span>' +
@@ -48,6 +63,7 @@
     const priorityAgenda = doc.querySelector('#dashboard-primary-agenda'); if(priorityAgenda) priorityAgenda.hidden = !home;
     const hub = doc.querySelector('#dashboard-home-hub');
     if (hub) hub.hidden = !home;
+    const daily = doc.querySelector('#owner-day-summary'); if(daily) daily.hidden = !home;
     for (const selector of ['#content', '.toolbar']) {
       const node = doc.querySelector(selector); if (node) node.hidden = home;
     }
@@ -66,9 +82,13 @@
       if (selected) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
     }
   }
-  function renderHome(doc) {
+  function renderHome(doc,snapshot) {
     const hub = doc.querySelector('#dashboard-home-hub');
     if (hub && hub.dataset.ready !== 'true') { hub.innerHTML = homeHtml(); hub.dataset.ready = 'true'; }
+    const daily = doc.querySelector('#owner-day-summary'); const receiveButton=doc.querySelector('#receive');
+    if(daily&&receiveButton&&daily.parentNode!==receiveButton.parentNode)receiveButton.parentNode.insertBefore(daily,receiveButton);
+    if(daily)daily.hidden=false;
+    updateDaySummary(doc,snapshot);
     for (const selector of ['#metrics', '#agenda-tools', '#finance-tabs', '#finance-tools', '#expense-tools', '#cash-tools', '#customer-tools', '#contact-tools', '#report-tools', '#history-tools', '#operation-summary', '#overview-dashboard', '#operation-filters', '.stage-filter', '#search', '#calendar-notice']) {
       const node = doc.querySelector(selector); if (node) node.hidden = true;
     }

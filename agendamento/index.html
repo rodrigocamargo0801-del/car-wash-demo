@@ -277,7 +277,7 @@
           }
           const bridge=doc.createElement('script');
           bridge.dataset.laviaBookingBridge='1';
-          bridge.src=new URL('../atalho/assets/lavia-booking-demo-bridge.js?v=1e84e17',frame.contentWindow.location.href).href;
+          bridge.src=new URL('../atalho/assets/lavia-booking-demo-bridge.js?v=demo-state-lock-20261223',frame.contentWindow.location.href).href;
           bridge.onload=()=>{void finishInit();};
           bridge.onerror=()=>{
             bridge.remove();

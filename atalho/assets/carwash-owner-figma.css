@@ -61,3 +61,60 @@ aside nav button[data-view] { min-height:44px; }
  .app-topbar #connection-status {flex:0 0 auto;}
  .app-topbar .topbar-date {display:none;}
 }
+
+/* Resumo visual do dia — leitura somente, cartões de navegação. */
+[data-dashboard-view="home"] .owner-day-summary {margin:0 0 18px;padding:14px;background:#eaf3ff;border:1px solid #c6ddfa;border-radius:14px;min-width:0;}
+[data-dashboard-view="home"] .owner-day-heading {display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
+[data-dashboard-view="home"] .owner-day-heading h2 {font-size:21px;color:#102b4d;margin:0 0 4px;line-height:1.25}
+[data-dashboard-view="home"] .owner-day-heading p {font-size:12px;color:#354f70;margin:0;line-height:1.35}
+[data-dashboard-view="home"] #owner-day-mode {color:#134c9c;font-size:11px;line-height:1.3}
+[data-dashboard-view="home"] .owner-day-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+[data-dashboard-view="home"] .owner-day-card {display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0;width:100%;min-height:128px;padding:12px;border-radius:11px;border:1px solid #bcd5f4;background:#fff;color:#102b4d;gap:6px;box-sizing:border-box;box-shadow:0 1px 3px #102b4d14}
+[data-dashboard-view="home"] .owner-day-card:hover {background:#f5f9ff;border-color:#075bd8;color:#102b4d}
+[data-dashboard-view="home"] .owner-day-card:focus-visible {outline:3px solid #075bd8;outline-offset:2px}
+[data-dashboard-view="home"] .owner-day-card > span:first-child {font-size:13px;font-weight:700;line-height:1.25;color:#17395f}
+[data-dashboard-view="home"] .owner-day-card [data-day-value] {font-size:clamp(18px,2vw,28px);font-weight:800;line-height:1.18;color:#074cae;max-width:100%;overflow-wrap:anywhere}
+[data-dashboard-view="home"] .owner-day-card small {font-size:11px;line-height:1.3;color:#405d7a}
+[data-dashboard-view="home"] .owner-day-link {font-size:11px;font-weight:700;line-height:1.3;color:#075bd8;margin-top:auto}
+@media(max-width:760px){
+ [data-dashboard-view="home"] .owner-day-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ [data-dashboard-view="home"] .owner-day-summary {padding:10px;margin-bottom:14px}
+ [data-dashboard-view="home"] .owner-day-card {min-height:110px;padding:9px;gap:4px}
+ [data-dashboard-view="home"] .owner-day-card [data-day-value] {font-size:20px}
+ [data-dashboard-view="home"] .owner-day-heading h2 {font-size:18px}
+}
+@media(max-width:600px){
+ [data-dashboard-view="home"] main > header {gap:7px;padding:6px 0 4px;margin-bottom:8px}
+ [data-dashboard-view="home"] main > header button.owner-priority {min-height:44px;padding:10px 12px}
+ [data-dashboard-view="home"] main > header #title {font-size:25px;margin:4px 0}
+ [data-dashboard-view="home"] main > header p {font-size:13px;margin:4px 0}
+ [data-dashboard-view="home"] main > header #logout {min-height:40px}
+}
+@media(max-width:600px){
+ [data-dashboard-view="home"] #public-demo-notice {font-size:12px;line-height:1.35;padding:8px 10px;margin-top:6px;margin-bottom:8px}
+ [data-dashboard-view="home"] .owner-day-card {min-height:100px;padding:8px;gap:4px}
+ [data-dashboard-view="home"] .owner-day-link {display:none}
+ [data-dashboard-view="home"] .owner-day-card > span:first-child::after {content:none}
+}
+/* R2 visual perceptível: resumo imediatamente após título, marca única no topo. */
+#owner-day-summary[hidden] {display:none!important}
+[data-dashboard-view="home"] main > header #owner-day-summary {grid-column:1 / -1;order:0;margin:0 0 4px;padding:14px;border:1px solid #9cc8fc;background:linear-gradient(135deg,#ddebff,#eaf3ff)}
+[data-dashboard-view="home"] main > header .owner-day-heading {margin:0 0 8px}
+[data-dashboard-view="home"] main > header .owner-day-heading p {font-size:12px;line-height:1.3;margin:0}
+[data-dashboard-view="home"] main > header .owner-day-heading h2 {font-size:22px}
+[data-dashboard-view="home"] .owner-day-card {border-top:3px solid #4389e9}
+[data-dashboard-view="home"] .owner-day-card[data-day-metric="ready"] {border-top-color:#17774c}
+[data-dashboard-view="home"] .owner-day-card[data-day-metric="received"] {border-top-color:#1684a6}
+@media(max-width:600px){
+ aside > #brand-home {display:none!important}
+ aside {padding-block:0!important;min-height:0!important}
+ .app-topbar .owner-mobile-logo {display:block;width:108px;height:auto;max-height:36px;flex:0 0 108px}
+ [data-dashboard-view="home"] main > header #owner-day-summary {order:1;grid-column:1;padding:10px;margin:0 0 4px}
+ [data-dashboard-view="home"] main > header #receive {order:2}
+ [data-dashboard-view="home"] main > header #open-dashboard-assistant {order:3}
+ [data-dashboard-view="home"] main > header #dashboard-primary-agenda {order:4}
+ [data-dashboard-view="home"] main > header #logout {order:5}
+ [data-dashboard-view="home"] main > header .owner-day-heading h2 {font-size:19px}
+ [data-dashboard-view="home"] .owner-day-card {min-height:100px}
+}
+@media(max-width:340px){.app-topbar .owner-mobile-logo{width:88px;flex-basis:88px}[data-dashboard-view="home"] .owner-day-card [data-day-value] {font-size:17px}}
