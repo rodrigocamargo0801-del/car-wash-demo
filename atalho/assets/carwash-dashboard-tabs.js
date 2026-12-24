@@ -29,13 +29,6 @@
     settings: 'Dados e configurações da unidade.',
     tests: 'Roteiro manual com 89 verificações para conferência em ambiente DEMO.'
   });
-  const dayCards=Object.freeze([
-    ['agenda','Agendamentos de hoje','Sem cancelados ou faltas','agenda'],
-    ['active','Carros em lavagem','Lavagem, acabamento e qualidade; espera e prontos ficam separados','operation'],
-    ['bays','Boxes/vagas disponíveis','Retrato local da capacidade','operation'],
-    ['ready','Prontos para retirada','Parte dos carros em andamento','operation'],
-    ['received','Faturamento recebido','Pagamentos registrados · não lucro','finance']
-  ].map(Object.freeze));
   let dashboardPeriod='today';
   const dashboardPeriods=Object.freeze({today:'Hoje',week:'Semana',month:'Mês'});
   function dashboardBounds(period,today){
@@ -60,7 +53,7 @@
   }
   function dashboardData(snapshot){
     const unavailable={agenda:null,active:null,bays:null,ready:null,received:null,completed:null,customers:null,services:null};
-    const out={values:{...unavailable},received:null,expensesTotal:null,profit:null,currentWeek:null,previous:null,month:null,mode:snapshot?.mode||'DEMO · dados fictícios',clock:snapshot?.clock||'Calendário local indisponível'};
+    const out={available:false,values:{...unavailable},received:null,expensesTotal:null,profit:null,currentWeek:null,previous:null,month:null,mode:snapshot?.mode||'DEMO · dados fictícios',clock:snapshot?.clock||'Calendário local indisponível'};
     try{
       if(typeof persistentAgendaMode==='undefined'||persistentAgendaMode||!sessionAuthenticated||document.querySelector('#login')?.open)return out;
       const context=calendarDescriptor(demoSchedule.config),today=context.day;
@@ -85,36 +78,57 @@
       }
       const periodCash=cashRange(bounds,context.offset),weekCash=cashRange(week,context.offset),previousCash=cashRange(previous,context.offset),monthCash=cashRange(month,context.offset);
       if(periodCash){out.received=periodCash.received;out.expensesTotal=periodCash.spent;out.profit=out.received-out.expensesTotal;out.values.received=money(out.received);}
-      out.currentWeek=weekCash?.received??null;out.previous=previousCash?.received??null;out.month=monthCash?.received??null;
+      out.currentWeek=weekCash?.received??null;out.previous=previousCash?.received??null;out.month=monthCash?.received??null;out.available=true;
       return out;
     }catch{return out;}
   }
-  function daySummaryHtml(){
-    return '<section id="owner-day-summary" class="owner-day-summary" aria-labelledby="owner-day-title"><div class="owner-day-heading"><div><h2 id="owner-day-title">Resumo do dia</h2><p id="owner-day-clock">Calendário local indisponível</p></div><strong id="owner-day-mode" role="status" aria-live="polite">DEMO · dados fictícios</strong></div><div class="owner-day-grid">'+dayCards.map(([key,label,note,view])=>'<button type="button" class="owner-day-card" data-view="'+view+'" data-day-metric="'+key+'"><span>'+label+'</span><strong data-day-value aria-live="polite">Indisponível</strong><small>'+note+'</small><span class="owner-day-link" aria-hidden="true">Consultar ›</span></button>').join('')+'</div></section>';
+  function dailyLedgerSeries(today,offset,period){
+    try{
+      const bounds=dashboardBounds(period==='month'?'month':'week',today),rows=[];
+      for(let day=bounds.start;day<=bounds.end;day=shiftDay(day,1)){
+        const cash=demoCashSummary(day,offset),income=Object.values(cash?.received||{});
+        if(income.length!==3||!income.every(value=>Number.isSafeInteger(value)&&value>=0))return null;
+        const total=income.reduce((sum,value)=>sum+value,0);if(!Number.isSafeInteger(total))return null;rows.push({day,value:total});
+      }
+      return rows;
+    }catch{return null;}
   }
-  function updateDaySummary(doc,snapshot){
-    const mode=doc.querySelector('#owner-day-mode'),clock=doc.querySelector('#owner-day-clock');
-    if(mode)mode.textContent=snapshot?.mode||'DEMO · dados fictícios';
-    if(clock)clock.textContent=snapshot?.clock||'Calendário local indisponível';
-    for(const [key] of dayCards){const node=doc.querySelector('[data-day-metric="'+key+'"] [data-day-value]');const value=snapshot?.[key];if(node)node.textContent=value===null||value===undefined?'Indisponível':String(value)}
+  function shortDay(day){return day.slice(8,10)+'/'+day.slice(5,7)}
+  function pctPt(value,total){return total>0?(value/total*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'Indisponível'}
+  function dailyLineSvg(series,contextLabel){
+    const peak=Math.max(0,...series.map(item=>item.value)),max=Math.max(100,peak),left=110,right=680,top=30,bottom=160;
+    const point=(item,index)=>{const x=series.length===1?(left+right)/2:left+(right-left)*index/(series.length-1);const y=bottom-(item.value/max)*(bottom-top);return {x,y}};
+    const points=series.map(point),line=points.map((item,index)=>(index?'L':'M')+item.x.toFixed(1)+' '+item.y.toFixed(1)).join(' ');
+    const area=line+' L '+points.at(-1).x.toFixed(1)+' '+bottom+' L '+points[0].x.toFixed(1)+' '+bottom+' Z';
+    const grid=[0,.5,1].map(frac=>{const y=bottom-frac*(bottom-top);return '<line class="dashboard-line-grid" x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'"></line><text class="dashboard-line-axis" x="'+(left-8)+'" y="'+(y+4)+'" text-anchor="end">'+money(Math.round(max*frac))+'</text>'}).join('');
+    const dots=points.map((item,index)=>'<circle cx="'+item.x.toFixed(1)+'" cy="'+item.y.toFixed(1)+'" r="3.5"><title>'+shortDay(series[index].day)+': '+money(series[index].value)+'</title></circle>').join('');
+    const labels=series.filter((item,index)=>index===0||index===series.length-1||index%Math.max(1,Math.ceil(series.length/6))===0).map(item=>{const p=point(item,series.indexOf(item));return '<text class="dashboard-line-date" x="'+p.x.toFixed(1)+'" y="181" text-anchor="middle">'+shortDay(item.day)+'</text>'}).join('');
+    const moneyLabels=series.map((item,index)=>({item,index})).filter(({item,index})=>series.length<=7||index===series.findIndex(d=>d.value===peak)&&peak>0).map(({item,index})=>{const p=point(item,index);return '<text class="dashboard-line-value" x="'+p.x.toFixed(1)+'" y="'+Math.max(16,p.y-10).toFixed(1)+'" text-anchor="middle">'+money(item.value)+'</text>'}).join('');
+    return '<svg class="dashboard-line-svg" data-series-count="'+series.length+'" viewBox="0 0 720 196" aria-hidden="true" focusable="false">'+grid+'<path class="dashboard-line-area" d="'+area+'"></path><path class="dashboard-line-path" d="'+line+'"></path>'+dots+labels+moneyLabels+'</svg>';
   }
   function homeHtml() {
-    return '<section id="dashboard-indicator-panel" class="dashboard-indicator-panel" aria-labelledby="dashboard-indicator-title"><div class="dashboard-panel-heading"><div><h2 id="dashboard-indicator-title">Indicadores e gráficos</h2><p>Resumo gerencial da unidade. Capacidade, lavagem e prontos refletem o estado atual; indicadores históricos vão até hoje.</p></div><strong id="dashboard-period-label" role="status" aria-live="polite">DEMO · dados fictícios</strong></div><div class="dashboard-periods" role="group" aria-label="Período dos indicadores">'+Object.entries(dashboardPeriods).map(([key,label])=>'<button type="button" data-dashboard-period="'+key+'" aria-pressed="'+String(key===dashboardPeriod)+'">'+label+'</button>').join('')+'</div><div class="dashboard-kpi-grid">'+[['agenda','Agendamentos'],['active','Em lavagem'],['bays','Boxes livres agora'],['ready','Prontos para retirada'],['received','Recebimentos'],['completed','Concluídos'],['customers','Clientes distintos atendidos'],['services','Limpezas concluídas']].map(([key,label])=>'<article class="dashboard-kpi" data-dashboard-kpi="'+key+'"><span>'+label+'</span><strong>Indisponível</strong><small>Somente dados fictícios</small></article>').join('')+'</div><div class="dashboard-chart-grid"><section class="dashboard-chart" aria-labelledby="dashboard-receipts-title"><h3 id="dashboard-receipts-title">Recebimentos comparativos</h3><div id="dashboard-receipts-chart" class="dashboard-bars" role="img" aria-label="Recebimentos por período"></div><p class="dashboard-chart-note">Semana atual até hoje, semana anterior completa e mês atual até hoje. Valores por data de pagamento.</p></section><section class="dashboard-chart" aria-labelledby="dashboard-result-title"><h3 id="dashboard-result-title">Recebimentos, despesas e lucro</h3><div id="dashboard-result-chart" class="dashboard-result-bars"></div><p class="dashboard-chart-note">Resultado demonstrativo = recebimentos menos despesas pagas ativas; não é lucro contábil.</p></section></div><details class="dashboard-home-limits"><summary>DEMO, cobertura e limites</summary><p>Dados fictícios somente neste navegador. As funcionalidades operacionais permanecem nas abas do menu lateral, na ordem aprovada. Fonte indisponível aparece como “Indisponível”, nunca como zero implícito.</p></details></section>';
+    return '<section id="dashboard-indicator-panel" class="dashboard-indicator-panel" aria-labelledby="dashboard-indicator-title"><div class="dashboard-panel-heading"><div><h2 id="dashboard-indicator-title">Indicadores e gráficos</h2><p>Resumo gerencial da unidade. Capacidade, lavagem e prontos refletem o estado atual; indicadores históricos vão até hoje.</p></div><strong id="dashboard-period-label" role="status" aria-live="polite">DEMO · dados fictícios</strong></div><div class="dashboard-periods" role="group" aria-label="Período dos indicadores">'+Object.entries(dashboardPeriods).map(([key,label])=>'<button type="button" data-dashboard-period="'+key+'" aria-pressed="'+String(key===dashboardPeriod)+'">'+label+'</button>').join('')+'</div><div class="dashboard-kpi-grid">'+[['agenda','Agendamentos'],['active','Em lavagem'],['bays','Boxes livres agora'],['ready','Prontos para retirada'],['received','Recebimentos'],['completed','Concluídos'],['customers','Clientes distintos atendidos'],['services','Limpezas concluídas']].map(([key,label])=>'<article class="dashboard-kpi" data-dashboard-kpi="'+key+'"><span>'+label+'</span><strong>Indisponível</strong><small>Somente dados fictícios</small></article>').join('')+'</div><div class="dashboard-chart-grid"><section class="dashboard-chart" aria-labelledby="dashboard-receipts-title"><h3 id="dashboard-receipts-title">Evolução diária de recebimentos</h3><div id="dashboard-receipts-chart" class="dashboard-bars" role="img" aria-label="Recebimentos diários por data real"></div><p class="dashboard-chart-note">Datas reais até hoje, sem datas futuras. Os comparativos de semana anterior, semana atual e mês atual permanecem independentes do filtro.</p></section><section class="dashboard-chart" aria-labelledby="dashboard-result-title"><h3 id="dashboard-result-title">Recebimentos e composição DEMO</h3><div id="dashboard-result-chart" class="dashboard-result-bars"></div><p class="dashboard-chart-note">Resultado DEMO, não é lucro contábil. Cancelados e anulados não entram no ledger exibido.</p></section></div><details class="dashboard-home-limits"><summary>DEMO, cobertura e limites</summary><p>Dados fictícios somente neste navegador. As funcionalidades operacionais permanecem nas abas do menu lateral, na ordem aprovada. Fonte indisponível aparece como “Indisponível”, nunca como zero implícito.</p></details></section>';
   }
   function renderDashboardData(doc,snapshot){
     const data=dashboardData(snapshot),label=doc.querySelector('#dashboard-period-label');
-    if(label)label.textContent=(data.mode||'DEMO · dados fictícios')+' · '+(dashboardPeriods[dashboardPeriod]||'Hoje');
+    if(label)label.textContent=data.available?((data.mode||'DEMO · dados fictícios')+' · '+(dashboardPeriods[dashboardPeriod]||'Hoje')):'Indisponível · fonte de dados fechada';
     doc.querySelectorAll('[data-dashboard-period]').forEach(button=>{const selected=button.dataset.dashboardPeriod===dashboardPeriod;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));});
     for(const key of ['agenda','active','bays','ready','received','completed','customers','services']){const node=doc.querySelector('[data-dashboard-kpi="'+key+'"] strong');const value=data.values[key];if(node)node.textContent=value===null||value===undefined?'Indisponível':String(value)}
     const fmt=value=>Number.isSafeInteger(value)?money(value):'Indisponível';
     const chart=doc.querySelector('#dashboard-receipts-chart');if(chart){
-      const series=[['Semana atual',data.currentWeek],['Semana anterior',data.previous],['Mês atual',data.month]],max=Math.max(1,...series.filter(item=>Number.isSafeInteger(item[1])).map(item=>item[1]));
-      chart.innerHTML=series.map(([name,value])=>'<div class="dashboard-bar-row"><span>'+name+'</span><div class="dashboard-bar-track"><i style="width:'+(Number.isSafeInteger(value)?Math.max(0,value/max*100):0)+'%"></i></div><strong>'+fmt(value)+'</strong></div>').join('');
-      chart.setAttribute('aria-label',series.map(item=>item[0]+': '+fmt(item[1])).join('; '));
+      const context=data.available?(()=>{try{return calendarDescriptor(demoSchedule.config)}catch{return null}})():null,daily=context&&validLocalDate(context.day)?dailyLedgerSeries(context.day,context.offset,dashboardPeriod):null;
+      const comparisons=[['Semana anterior',data.previous],['Semana atual',data.currentWeek],['Mês atual',data.month]];
+      const contextLabel=dashboardPeriod==='month'?'Mês atual, dia a dia':dashboardPeriod==='week'?'Semana até hoje':'Semana até hoje · filtro Hoje';
+      chart.innerHTML=daily?'<p class="dashboard-series-context">'+contextLabel+'</p>'+dailyLineSvg(daily,contextLabel)+'<div class="dashboard-period-comparisons">'+comparisons.map(([name,value])=>'<span><strong>'+name+'</strong><b>'+fmt(value)+'</b></span>').join('')+'</div><ul class="dashboard-daily-values" aria-label="Valores textuais por dia">'+daily.map(item=>'<li><span>'+shortDay(item.day)+'</span><strong>'+money(item.value)+'</strong></li>').join('')+'</ul>':'<p role="status" class="dashboard-chart-unavailable">Indisponível: fonte de dados fechada.</p>';
+      chart.setAttribute('aria-label',daily?daily.map(item=>shortDay(item.day)+': '+money(item.value)).join('; '):'Recebimentos diários indisponíveis');
     }
     const result=doc.querySelector('#dashboard-result-chart');if(result){
-      const series=[['Recebimentos',data.received],['Despesas',data.expensesTotal],['Lucro DEMO',data.profit]],max=Math.max(1,...series.filter(item=>Number.isSafeInteger(item[1])).map(item=>Math.abs(item[1])));
-      result.innerHTML=series.map(([name,value])=>'<div class="dashboard-result-row"><span>'+name+'</span><strong>'+fmt(value)+'</strong><div class="dashboard-result-track"><i class="'+(Number.isSafeInteger(value)&&value<0?'negative':'')+'" style="width:'+(Number.isSafeInteger(value)?Math.abs(value)/max*100:0)+'%"></i></div></div>').join('');
+      const received=data.available&&Number.isSafeInteger(data.received)&&data.received>=0?data.received:null,expenses=data.available&&Number.isSafeInteger(data.expensesTotal)&&data.expensesTotal>=0?data.expensesTotal:null,profit=received!==null&&expenses!==null?received-expenses:null,denom=Math.max(1,received||0,expenses||0,profit===null?0:Math.abs(profit));
+      const status=profit===null?'Indisponível':profit<0?'Déficit DEMO de '+money(Math.abs(profit))+'; composição percentual não aplicável.':profit===0?'Resultado DEMO zerado.':'Resultado DEMO positivo.';
+      if(!data.available){result.innerHTML='<p role="status" class="dashboard-chart-unavailable">Indisponível: dados financeiros não disponíveis nesta sessão.</p>';result.setAttribute('role','img');result.setAttribute('aria-label','Dados financeiros indisponíveis.');return;}
+      const stacked=received!==null&&received>0&&expenses!==null&&expenses<=received;
+      result.innerHTML=`<div class="dashboard-result-total"><span>Total Recebimentos</span><strong>${fmt(received)}</strong></div><p class="dashboard-result-label">Resultado DEMO, não é lucro contábil</p>${stacked?`<div class="dashboard-result-stacked"><div class="dashboard-result-stack-track"><i class="result" style="width:${(profit/received*100).toFixed(3)}%">${profit/received>=0.15?`<span aria-hidden="true">${pctPt(profit,received)}</span>`:""}</i><i class="expense" style="width:${(expenses/received*100).toFixed(3)}%">${expenses/received>=0.15?`<span aria-hidden="true">${pctPt(expenses,received)}</span>`:""}</i></div><div class="dashboard-result-stack-legend"><span><b class="result-dot"></b>Resultado DEMO ${money(profit)} · ${pctPt(profit,received)}</span><span><b class="expense-dot"></b>Despesas ${money(expenses)} · ${pctPt(expenses,received)}</span></div></div>`:`<div class="dashboard-result-row"><span>Resultado DEMO, não é lucro contábil</span><strong>${profit===null?'Indisponível':money(profit)}</strong><div class="dashboard-result-track"><i class="${profit!==null&&profit<0?'negative':''}" style="width:${profit===null?0:Math.min(100,Math.abs(profit)/denom*100)}%"></i></div><small>${status}</small></div><div class="dashboard-result-row"><span>Despesas</span><strong>${fmt(expenses)}</strong><div class="dashboard-result-track"><i style="width:${expenses===null?0:Math.min(100,expenses/denom*100)}%"></i></div><small>${expenses===null?'Indisponível':'Despesas ativas pagas'}</small></div>`}`;
+      result.setAttribute('role','img');result.setAttribute('aria-label',data.available?'Total Recebimentos '+fmt(received)+'. Resultado DEMO, não é lucro contábil: '+(profit===null?'Indisponível':money(profit))+'. Despesas: '+fmt(expenses)+'.':'Dados financeiros indisponíveis.');
     }
   }
   // Reuse the only existing receipt and agenda controls. Move them back on departure;
@@ -157,7 +171,6 @@
     const hub = doc.querySelector('#dashboard-home-hub');
     if (hub) hub.hidden = !home;
     if(!home)moveFlowActions(doc,false);
-    const daily = doc.querySelector('#owner-day-summary'); if(daily) daily.hidden = !home;
     for (const selector of ['#content', '.toolbar']) {
       const node = doc.querySelector(selector); if (node) node.hidden = home;
     }
@@ -179,8 +192,7 @@
   function renderHome(doc,snapshot) {
     const hub = doc.querySelector('#dashboard-home-hub');
     if (hub && hub.dataset.ready !== 'true') { hub.innerHTML = homeHtml(); hub.dataset.ready = 'true'; }
-    const daily = doc.querySelector('#owner-day-summary'); const assistant=doc.querySelector('#open-dashboard-assistant');
-    if(daily)daily.remove();
+    const assistant=doc.querySelector('#open-dashboard-assistant');
     moveFlowActions(doc,false);
     // Home-only action visibility is controlled by CSS, not persisted hidden flags.
     renderDashboardData(doc,snapshot);
