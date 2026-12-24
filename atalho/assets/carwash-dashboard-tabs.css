@@ -32,6 +32,34 @@ button.dashboard-area:active:not(:disabled) { background: #eaf2ff; color: #19374
 .dashboard-consultations { padding: 16px; border: 1px solid #ccdce3; border-radius: 12px; background: #fff; margin-top: 18px; }
 .dashboard-consultations > summary { cursor: pointer; min-height: 44px; font-weight: 650; color: #193747; }
 .dashboard-consultations .reservation-review-entry { margin-top: 14px; }
+
+/* Ion 01: compact owner home preview. Existing navigation and module actions remain intact. */
+[data-dashboard-view="home"] main > #dashboard-home-hub { display: block; }
+[data-dashboard-view="home"] .owner-day-summary { margin: 0 0 18px; padding: 20px; border: 1px solid #d5e5f1; border-radius: 14px; background: #f7fbff; }
+[data-dashboard-view="home"] .owner-day-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:14px; }
+[data-dashboard-view="home"] .owner-day-heading h2 { margin:0; color:#17324d; }
+[data-dashboard-view="home"] .owner-day-heading p { margin:5px 0 0; color:#536e87; }
+[data-dashboard-view="home"] .owner-day-heading strong { padding:7px 10px; border-radius:999px; background:#e5f3ff; color:#176aa8; font-size:11px; white-space:nowrap; }
+[data-dashboard-view="home"] .owner-day-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+[data-dashboard-view="home"] .owner-day-card { min-width:0; min-height:132px; padding:15px; text-align:left; border:1px solid #d5e3ed; border-radius:11px; background:#fff; color:#17324d; display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+[data-dashboard-view="home"] .owner-day-card:hover { border-color:#008dff; background:#f1f8ff; }
+[data-dashboard-view="home"] .owner-day-card > span:first-child { color:#536e87; font-size:12px; line-height:1.35; }
+[data-dashboard-view="home"] .owner-day-card strong { margin-top:auto; color:#102f4b; font-size:26px; font-variant-numeric:tabular-nums; }
+[data-dashboard-view="home"] .owner-day-card small { color:#6a7f92; line-height:1.35; }
+[data-dashboard-view="home"] .owner-day-link { color:#0873c2; font-size:11px; font-weight:650; }
+[data-dashboard-view="home"] .dashboard-home-actions { margin:18px 0; padding:18px 20px; border:1px solid #d5e5f1; border-radius:14px; background:#fff; }
+[data-dashboard-view="home"] .dashboard-home-actions .panel-heading { margin-bottom:12px; }
+[data-dashboard-view="home"] .dashboard-home-actions .panel-heading h2 { margin:0; color:#17324d; }
+[data-dashboard-view="home"] .dashboard-home-action-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+[data-dashboard-view="home"] .dashboard-home-action-grid > button { min-height:84px; padding:13px; text-align:left; border:1px solid #d5e3ed; border-radius:10px; background:#f8fbfd; color:#17324d; }
+[data-dashboard-view="home"] .dashboard-home-action-grid > button:hover { border-color:#008dff; background:#f1f8ff; }
+[data-dashboard-view="home"] .dashboard-home-action-grid strong { display:block; margin-bottom:6px; }
+[data-dashboard-view="home"] .dashboard-home-action-grid span { color:#536e87; font-size:12px; line-height:1.35; }
+[data-dashboard-view="home"] .dashboard-home-limits { margin:16px 0 0; padding:12px 14px; border:1px solid #c7d9e8; border-radius:10px; background:#f4f9fd; color:#36516a; }
+[data-dashboard-view="home"] .dashboard-home-limits summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:650; color:#176aa8; }
+[data-dashboard-view="home"] .dashboard-home-limits p { margin:8px 0 0; font-size:12px; line-height:1.55; }
+@media (max-width:1100px) { [data-dashboard-view="home"] .owner-day-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } [data-dashboard-view="home"] .dashboard-home-action-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { [data-dashboard-view="home"] .owner-day-summary { padding:14px; } [data-dashboard-view="home"] .owner-day-heading { flex-direction:column; gap:8px; } [data-dashboard-view="home"] .owner-day-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } [data-dashboard-view="home"] .owner-day-card { min-height:128px; padding:12px; } [data-dashboard-view="home"] .owner-day-card strong { font-size:23px; } [data-dashboard-view="home"] .dashboard-home-actions { padding:14px; } [data-dashboard-view="home"] .dashboard-home-action-grid { grid-template-columns:1fr; } }
 @media (max-width: 900px) { .dashboard-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   [data-dashboard-view] aside nav button[data-view="customers"],
@@ -86,3 +114,18 @@ button.dashboard-area:active:not(:disabled) { background: #eaf2ff; color: #19374
 
 [data-dashboard-view][data-dashboard-view="operation"] main > header::after { background-image: url("carwash-prata-approved-v1.png"); }
 [data-dashboard-view][data-dashboard-view="customers"] main > header::after { background-image: url("carwash-lightblue-approved-v1.png"); }
+
+/* Dashboard-only home: indicators and charts, with operational actions kept in the side menu. */
+.dashboard-indicator-panel{margin:0 0 20px;padding:20px;border:1px solid #d5e5f1;border-radius:14px;background:#f7fbff;color:#17324d}
+.dashboard-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}.dashboard-panel-heading h2{margin:0;color:#102b4d}.dashboard-panel-heading p{margin:5px 0 0;color:#536e87}.dashboard-panel-heading strong{padding:7px 10px;border-radius:999px;background:#e5f3ff;color:#176aa8;font-size:11px;white-space:nowrap}
+.dashboard-periods{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.dashboard-periods button{min-height:40px;padding:8px 14px;border:1px solid #bcd5f4;border-radius:999px;background:#fff;color:#17467c;font-weight:700}.dashboard-periods button.selected{background:#075bd8;border-color:#075bd8;color:#fff}.dashboard-periods button:focus-visible{outline:3px solid #075bd8;outline-offset:2px}
+.dashboard-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.dashboard-kpi{min-width:0;min-height:108px;padding:14px;border:1px solid #d5e3ed;border-top:3px solid #4389e9;border-radius:11px;background:#fff;display:flex;flex-direction:column;gap:6px}.dashboard-kpi span{font-size:12px;font-weight:700;color:#536e87}.dashboard-kpi strong{font-size:25px;color:#074cae;overflow-wrap:anywhere}.dashboard-kpi small{font-size:11px;color:#6a7f92;line-height:1.35}
+.dashboard-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.dashboard-chart{min-width:0;padding:16px;border:1px solid #d5e3ed;border-radius:11px;background:#fff}.dashboard-chart h3{margin:0 0 14px;color:#17324d}.dashboard-chart-note{margin:14px 0 0;font-size:12px;line-height:1.45;color:#536e87}.dashboard-bars,.dashboard-result-bars{display:grid;gap:12px}.dashboard-bar-row,.dashboard-result-row{display:grid;grid-template-columns:105px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px}.dashboard-bar-row span,.dashboard-result-row span{color:#536e87}.dashboard-bar-row strong,.dashboard-result-row strong{color:#102f4b;white-space:nowrap}.dashboard-bar-track,.dashboard-result-track{height:12px;border-radius:99px;background:#eaf2ff;overflow:hidden}.dashboard-bar-track i,.dashboard-result-track i{display:block;height:100%;border-radius:inherit;background:#075bd8}.dashboard-result-track i{background:#17774c}.dashboard-result-track i.negative{background:#b9362b}
+@media (max-width: 900px){.dashboard-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-chart-grid{grid-template-columns:1fr}}
+@media (max-width: 600px){.dashboard-indicator-panel{padding:14px}.dashboard-panel-heading{flex-direction:column;gap:8px}.dashboard-kpi{min-height:100px;padding:10px}.dashboard-kpi strong{font-size:20px}.dashboard-bar-row,.dashboard-result-row{grid-template-columns:92px minmax(0,1fr)}.dashboard-bar-row strong,.dashboard-result-row strong{grid-column:2}.dashboard-bar-track,.dashboard-result-track{grid-column:2}}
+
+/* Keep the home focused on indicators without disabling operational actions elsewhere. */
+[data-dashboard-view="home"] #receive,[data-dashboard-view="home"] #open-dashboard-assistant,[data-dashboard-view="home"] #dashboard-primary-agenda,[data-dashboard-view="home"] #persistent-entry-open,[data-dashboard-view="home"] .demo-stock-label,[data-dashboard-view]:not([data-dashboard-view="tests"]) #preview-guide-launch{display:none!important}
+.dashboard-panel-heading strong{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+
+body.test-suite-active[data-dashboard-view="tests"] #preview-guide-launch:not([hidden]){display:flex!important;order:2}

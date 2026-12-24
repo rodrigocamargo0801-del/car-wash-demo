@@ -18,9 +18,9 @@
  /* 35 testes originais da DEMO preservados integralmente (T01 a T35). */
  const demoCases=[
   {id:'T01',suite:'demo',gate:'demo',section:'Início',name:'Abertura e aviso da DEMO',where:'Menu principal → Início; leia o aviso DEMO pública.',data:'Nenhum dado novo.',expected:'A página identifica a demonstração, informa que os dados usados são fictícios e locais e não exige login.'},
-  {id:'T02',suite:'demo',gate:'demo',section:'Início',name:'Cobertura e limites exibidos',where:'Início → painel “Conferências durante o uso”.',data:'Somente o estado de sessão já exibido.',expected:'A tela explica que a cobertura é limitada, não sincroniza dados nem comprova ausência de falhas ou funcionamento de integrações.'},
-  {id:'T03',suite:'demo',gate:'demo',section:'Início',name:'Navegar por um atalho de área',where:'Início → cartão Pátio → Abrir pátio; volte pelo menu Início.',data:'Nenhum dado novo.',expected:'O atalho abre Pátio e o menu principal mantém navegação entre áreas sem criar registros.'},
-  {id:'T04',suite:'demo',gate:'demo',section:'Início',name:'Demonstração guiada sem gravar',where:'Início → Ver demonstração guiada → avance uma etapa → Fechar guia.',data:'Nenhum dado novo; não confirme cadastros.',expected:'O guia apresenta as telas sem criar OS, reserva, contato ou lançamento.'},
+  {id:'T02',suite:'demo',gate:'demo',section:'Início',name:'Cobertura e limites exibidos',where:'Início → abra “DEMO, cobertura e limites”; confira o aviso de cobertura.',data:'Somente o estado de sessão já exibido.',expected:'A tela informa que os dados são fictícios e locais e que fonte indisponível não é zero. Não comprova sincronização, ausência de falhas ou integrações.'},
+  {id:'T03',suite:'demo',gate:'demo',section:'Pátio e lavagem',name:'Menu lateral e detalhes persistentes',where:'Menu lateral → 5. Pátio e lavagem; depois aba Testes.',data:'Abra T03, filtre por T03 e depois limpe a busca, mantendo o teste visível.',expected:'O menu lateral abre Pátio e lavagem; o item aberto da aba Testes permanece aberto durante atualizações e só fecha com clique manual no resumo.'},
+  {id:'T04',suite:'demo',gate:'demo',section:'Início',name:'Demonstração guiada sem gravar',where:'Menu lateral → Testes → Ver demonstração guiada → avance uma etapa → Fechar guia.',data:'Nenhum dado novo; não confirme cadastros.',expected:'O guia apresenta as telas sem criar OS, reserva, contato ou lançamento.'},
   {id:'T05',suite:'demo',gate:'demo',section:'Diagnóstico local DEMO',name:'Abrir diagnóstico local',where:'Menu principal → Diagnóstico local DEMO.',data:'Nenhum dado novo.',expected:'A área informa que observa dados locais desta sessão e não é agente de IA, monitoramento contínuo ou suporte conectado.'},
   {id:'T06',suite:'demo',gate:'demo',section:'Diagnóstico local DEMO',name:'Consultar documento salvo',where:'Diagnóstico local DEMO → Verificar leitura agora.',data:'Documento DEMO que já exista neste navegador; não crie dados para este teste.',expected:'A tela descreve apenas o que conseguiu ler. Uma leitura vazia não testa gravação nem prova saúde completa.'},
   {id:'T07',suite:'demo',gate:'demo',section:'Diagnóstico local DEMO',name:'Conferir limites do relatório',where:'Diagnóstico local DEMO → Preparar relatório; leia a prévia e feche sem copiar/enviar.',data:'Nenhum dado pessoal; use somente observações fictícias.',expected:'O relatório permanece local e sanitizado. Não repara, apaga, reenvia, restaura nem envia dados automaticamente.'},
@@ -704,9 +704,13 @@
     '<small>Total: '+s.total+' ('+s.demo+' DEMO + '+s.homologacao+' homologação)</small>';
   }
  }
+ const rememberedOpenCases=new Set();
+ function captureOpenCases(){document.querySelectorAll('#test-suite-sections details.test-case').forEach(node=>{if(node.open)rememberedOpenCases.add(node.id);else rememberedOpenCases.delete(node.id);});return new Set(rememberedOpenCases);}
+ function restoreOpenCases(ids){ids.forEach(id=>{const node=document.getElementById(id);if(node&&node.matches('details.test-case'))node.open=true;});}
  function renderSections(){
   const container=document.querySelector('#test-suite-sections');
   if(!container)return;
+  const openCases=captureOpenCases(),scrollTop=container.scrollTop;
   const data=read();
   const visible=cases.filter(item=>matchesFilters(item,data));
   if(!visible.length){
@@ -720,8 +724,10 @@
    const tag=isHomolog?'<span class="test-section-tag" data-kind="homologacao">Homologação isolada</span>':'<span class="test-section-tag" data-kind="demo">DEMO preservada</span>';
    return '<section class="test-suite-section"><h3>'+esc(section)+' <small>'+items.length+' teste(s)</small> '+tag+'</h3>'+items.map(item=>renderCase(item,data)).join('')+'</section>';
   }).join('');
+  restoreOpenCases(openCases);container.scrollTop=scrollTop;
  }
  function render(){
+  const openCases=captureOpenCases();
   const s=getSummary();
   const html='<section class="test-suite" aria-labelledby="test-suite-heading">'+
    '<div class="test-suite-head">'+
@@ -768,6 +774,7 @@
   const content=document.querySelector('#content');
   if(content)content.innerHTML=html;
   renderSections();
+  restoreOpenCases(openCases);
  }
 
  function exportSanitizedReport(){
