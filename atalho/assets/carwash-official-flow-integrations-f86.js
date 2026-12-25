@@ -1,14 +1,14 @@
 /* DEMO dashboard links and upcoming appointments. Read-only official state. */
 (function(root){
 'use strict';
-const tz='America/Sao_Paulo', doc=document;
+const doc=document;
 const allowed=new Set(['scheduled','confirmed']);
 const clean=v=>typeof v==='string'&&v.trim()?v.trim():'Não informado';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ready=()=>typeof sessionAuthenticated!=='undefined'&&sessionAuthenticated===true&&typeof persistentAgendaMode!=='undefined'&&!persistentAgendaMode&&!doc.querySelector('#login')?.open;
 const now=()=>typeof unitNowMs==='function'?unitNowMs():Date.now();
-const dateFmt=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}), timeFmt=new Intl.DateTimeFormat('pt-BR',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-const dayOf=value=>{const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const parts=Object.fromEntries(dateFmt.formatToParts(d).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day;};
+const timeFmt={format(value){try{const ms=new Date(value).getTime();return Number.isFinite(ms)&&typeof unitClock!=='undefined'&&unitClock&&validUtcOffset(unitClock.offset)?bookingClock(ms/1000,unitClock.offset):'—'}catch{return '—'}}};
+const dayOf=value=>{try{return typeof unitDay==='function'?unitDay(value):''}catch{return ''}};
 const dayStep=(day,count)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+count);return d.toISOString().slice(0,10)};
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&dayStep(d,0)===d;
 const labels={today:'Hoje',week:'Semana',month:'Mês'};

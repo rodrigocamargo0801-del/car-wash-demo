@@ -938,7 +938,7 @@ function dashboardDayProjection(){
  if(!sessionAuthenticated||$('#login').open)return result;
  try{
   demoSync();
-  const context=calendarDescriptor(demoSchedule.config),day=context.day;
+  const context=calendarDescriptor(demoSchedule.config,new Date(unitNowMs()).toISOString()),day=context.day;
   if(!day)return result;
   const timestamp=fixedOffsetDate(context.now,context.offset);
   result.clock=formatBusinessDay(day)+' · '+timestamp.toISOString().slice(11,16)+' · '+offsetLabel(context.offset);
@@ -954,8 +954,9 @@ function dashboardDayProjection(){
 }
 /* DASHBOARD_DAY_SUMMARY_END */
 function render(){
+ if(view!=='home'||!sessionAuthenticated||persistentAgendaMode)document.querySelector('#home-operation-details')?.remove();
  /* AGENDA_DAY_PREPARE_START */if(globalThis.CarWashAgendaDay)globalThis.CarWashAgendaDay.prepare(document,{view,subview:agendaSubview,persistent:persistentAgendaMode});/* AGENDA_DAY_PREPARE_END */
- /* DASHBOARD_TABS_RENDER_START */if(globalThis.CarWashDashboardTabs){globalThis.CarWashDashboardTabs.syncView(view,document);if(view==='home'){globalThis.CarWashDashboardTabs.renderHome(document,dashboardDayProjection());return;}}/* DASHBOARD_TABS_RENDER_END */
+ /* DASHBOARD_TABS_RENDER_START */if(globalThis.CarWashDashboardTabs){globalThis.CarWashDashboardTabs.syncView(view,document);if(view==='home'){const draft=captureQueueConsultationDraft(),snapshot=dashboardDayProjection();globalThis.CarWashDashboardTabs.renderHome(document,snapshot);renderHomeOperations(snapshot,draft);return;}}/* DASHBOARD_TABS_RENDER_END */
  /* HISTORY_EXACT_ID_RENDER_GUARD_START */if(typeof prepareHistoryExactRender==='function'&&prepareHistoryExactRender())return;/* HISTORY_EXACT_ID_RENDER_GUARD_END */
  syncOperationResponsibleFilter();syncHistoryResponsibleFilter();
  if(view==='local-diagnostics'){for(const selector of ['#metrics','#agenda-tools','#finance-tabs','#finance-tools','#expense-tools','#cash-tools','#customer-tools','#contact-tools','#report-tools','#history-tools','#operation-summary','#overview-dashboard','.stage-filter','#search','#receive','#calendar-notice'])$(selector).hidden=true;renderLocalDiagnostics();return;}
@@ -991,7 +992,8 @@ function render(){
  $('.stage-filter').hidden=['finance','settings','customers','reports','agenda'].includes(view);
  $('#search').hidden=['finance','settings','reports'].includes(view);
  $('#metrics').hidden=['settings','reports'].includes(view);
- if(view==='queue'){for(const selector of ['#metrics','.stage-filter','#search'])$(selector).hidden=true;renderQueueView();return;}
+ if(view==='queue'){view='home';render();return;}
+ if(view==='queue-history'){for(const selector of ['#metrics','.stage-filter','#search','#receive','#calendar-notice'])$(selector).hidden=true;renderQueueHistory();return;}
  if(view==='additional'){for(const selector of ['#metrics','.stage-filter','#search','#receive','#calendar-notice'])$(selector).hidden=true;$('#content').innerHTML=LaviaAdditionalServices.html(additionalState)+simulatedOfferLinkHtml();return;}
  if(view==='settings'){$('#content').innerHTML=subscriptionDemoSection()+(window.laviaSandboxSection?window.laviaSandboxSection():'')+unitSetupEntryHtml('settings')+configHtml()+entryQrSection()+scheduleSettingsSection()+runtimeSettingsSection();mountEntryQr();return;}
  if(view==='agenda'){renderAgenda();return;}
@@ -6368,7 +6370,7 @@ function queueConsultationRows(queue,forecast,query='',filter='all',minimum='all
 }
 function queueConsultationResultsHtml(queue,forecast){
  const state=queueConsultationState(),now=unitNowMs(),candidates=queueConsultationRows(queue,forecast,state.query,state.filter,'all',now),unknown=candidates.filter(row=>row.wait===null).length,rows=queueConsultationRows(queue,forecast,state.query,state.filter,state.minimum,now);
- return `<p role="status" aria-live="polite" aria-atomic="true">${rows.length} de ${queue.length} aguardando · posições na fila completa${state.minimum==='all'?'':' · espera de pelo menos '+state.minimum+' min'}</p><p>${unknown} registro(s) desta busca sem espera determinável${state.minimum==='all'?'; permanecem visíveis':'; não incluídos no mínimo escolhido; selecione Todas as esperas para conferir'}. Tempo de espera não comprova atraso ou descumprimento de prazo. Entrada futura de exemplo não representa espera já ocorrida.</p><div class="queue-list">${rows.map(({order,position,predicted,wait})=>`<article class="queue-row"><span class="queue-number">${position}</span><div class="queue-vehicle"><strong>${esc(order.plate)}</strong><span>${esc(order.customer||'Cliente presencial')} · ${esc(order.model||'Modelo não informado')}</span><span>${esc(serviceName(order))} · ${order.duration||60} min</span><small>${wait===null?'Espera não determinada (entrada inválida ou futura)':'Espera atual: '+wait+' min'}${queuePriorityValue(order.queue_priority)?' · Prioridade: '+esc(order.queue_reason||'Registrada'):''}</small></div><div class="queue-estimate"><span>Início estimado</span><strong>${predicted?.start?'≈ '+bookingClock(predicted.start,scheduleConfig.utc_offset):'A combinar'}</strong><small>${predicted?.start?'Box '+predicted.bay+' · '+offsetLabel(scheduleConfig.utc_offset):esc(predicted?.reason||'Atualize os dados')}</small></div><div class="queue-actions"><button data-detail="${esc(order.id)}">Abrir OS</button><button data-queue-priority="${esc(order.id)}">${queuePriorityValue(order.queue_priority)?'Retirar prioridade':'Definir prioridade'}</button></div></article>`).join('')||'<p>Nenhum veículo corresponde a esta consulta. Limpe os filtros para ver toda a fila.</p>'}</div>`;
+ return `<p role="status" aria-live="polite" aria-atomic="true">${rows.length} de ${queue.length} aguardando · posições na fila completa${state.minimum==='all'?'':' · espera de pelo menos '+state.minimum+' min'}</p><p>${unknown} registro(s) desta busca sem espera determinável${state.minimum==='all'?'; permanecem visíveis':'; não incluídos no mínimo escolhido; selecione Todas as esperas para conferir'}. Tempo de espera não comprova atraso ou descumprimento de prazo. Entrada futura de exemplo não representa espera já ocorrida.</p><div class="queue-list">${rows.map(({order,position,predicted,wait})=>`<article class="queue-row"><span class="queue-number">${position}</span><div class="queue-vehicle"><strong>${esc(order.plate)}</strong><span>${esc(order.customer||'Cliente presencial')} · ${esc(order.model||'Modelo não informado')}</span><span>${esc(serviceName(order))} · ${order.duration||60} min</span><small>Chegada: ${order.created&&Number.isFinite(Date.parse(order.created))?esc(unitTimestamp(order.created)):'não registrada'} · ${wait===null?'Espera não determinada (entrada inválida ou futura)':'Espera atual: '+wait+' min'}${queuePriorityValue(order.queue_priority)?' · Prioridade: '+esc(order.queue_reason||'Registrada'):''}</small></div><div class="queue-estimate"><span>Início estimado</span><strong>${predicted?.start?'≈ '+bookingClock(predicted.start,scheduleConfig.utc_offset):'A combinar'}</strong><small>${predicted?.start?'Box '+predicted.bay+' · '+offsetLabel(scheduleConfig.utc_offset):esc(predicted?.reason||'Atualize os dados')}</small></div><div class="queue-actions"><button data-detail="${esc(order.id)}">Abrir OS</button>${position===1&&availableStartBays()?.length?`<button type="button" data-advance="${esc(order.id)}">Iniciar lavagem</button>`:'<button type="button" disabled>Iniciar lavagem</button>'}<button data-queue-priority="${esc(order.id)}">${queuePriorityValue(order.queue_priority)?'Retirar prioridade':'Definir prioridade'}</button></div></article>`).join('')||'<p>Nenhum veículo corresponde a esta consulta. Limpe os filtros para ver toda a fila.</p>'}</div>`;
 }
 function queuePanelHtml(){
  const queue=waitingOrders();if(!queue.length)return '';
@@ -6377,19 +6379,19 @@ function queuePanelHtml(){
 }
 function captureQueueConsultationDraft(){
  const form=$('#queue-consultation-form');
- if(view!=='queue'||!form?.isConnected||queueConsultation.epoch!==sessionEpoch||form.dataset.generation!==String(queueConsultationGeneration))return null;
+ if(!['queue','home'].includes(view)||!form?.isConnected||queueConsultation.epoch!==sessionEpoch||form.dataset.generation!==String(queueConsultationGeneration))return null;
  const active=document.activeElement,focus=active===form.elements.query?'query':active===form.elements.filter?'filter':active===form.elements.minimum?'minimum':active?.id==='clear-queue-consultation'?'clear':active===form.querySelector('button[type="submit"]')?'submit':null;
  return {epoch:sessionEpoch,query:form.elements.query.value,filter:form.elements.filter.value,minimum:form.elements.minimum.value,focus,start:focus==='query'?active.selectionStart:null,end:focus==='query'?active.selectionEnd:null};
 }
 function restoreQueueConsultationDraft(draft){
  const form=$('#queue-consultation-form');
- if(!draft||draft.epoch!==sessionEpoch||view!=='queue'||!form?.isConnected)return;
+ if(!draft||draft.epoch!==sessionEpoch||!['queue','home'].includes(view)||!form?.isConnected)return;
  form.elements.query.value=draft.query;form.elements.filter.value=draft.filter;form.elements.minimum.value=draft.minimum;
  const target=draft.focus==='query'?form.elements.query:draft.focus==='filter'?form.elements.filter:draft.focus==='minimum'?form.elements.minimum:draft.focus==='clear'?$('#clear-queue-consultation'):draft.focus==='submit'?form.querySelector('button[type="submit"]'):null;
  if(target){target.focus({preventScroll:true});if(draft.focus==='query'&&Number.isInteger(draft.start)&&Number.isInteger(draft.end))target.setSelectionRange(draft.start,draft.end);}
 }
 function applyQueueConsultation(form,clear=false){
- if(view!=='queue'||$('#login').open||!form?.isConnected||form!==$('#queue-consultation-form'))return;
+ if(!['queue','home'].includes(view)||$('#login').open||!form?.isConnected||form!==$('#queue-consultation-form'))return;
  const state=queueConsultationState();
  state.query=clear?'':form.elements.query.value.trim().slice(0,100);
  state.filter=clear?'all':['all','priority','unplaced'].includes(form.elements.filter.value)?form.elements.filter.value:'all';
@@ -6400,12 +6402,56 @@ function applyQueueConsultation(form,clear=false){
 }
 document.addEventListener('submit',event=>{if(event.target.id!=='queue-consultation-form')return;event.preventDefault();applyQueueConsultation(event.target);});
 document.addEventListener('click',event=>{if(event.target.closest('#clear-queue-consultation'))applyQueueConsultation($('#queue-consultation-form'),true);});
+function queueHistoryRows(){
+ if(!sessionAuthenticated||persistentAgendaMode||$('#login').open)return [];
+ const query=(window.queueHistoryQuery||'').trim().toLocaleLowerCase();
+ const from=window.queueHistoryFrom||'',to=window.queueHistoryTo||'';
+ const hasWaitEvidence=order=>{
+  if(!order||order.status==='aguardando')return false;
+  const time=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))?Date.parse(v):null;
+  const start=time(order.started);if(start===null)return false;
+  const ev=Array.isArray(order.events)?order.events:[];
+  const explicit=['queue_entered_at','queue_wait_started_at','wait_started_at'].some(key=>{const t=time(order[key]);return t!==null&&t<start});
+  const receipt=ev.some(item=>{const t=time(item?.at);return t!==null&&t<start&&/^recebimento confirmado$|fila|espera/i.test(String(item?.action||''))});
+  const started=ev.some(item=>time(item?.at)===start&&/lavagem|iniciar/i.test(String(item?.action||'')));
+  return explicit||(receipt&&started);
+ };
+ return orders.filter(hasWaitEvidence).filter(order=>{
+  const text=[order.plate,order.customer,order.model].filter(Boolean).join(' ').toLocaleLowerCase();
+  const day=localDay(order.created);
+  return (!query||text.includes(query))&&(!from||day>=from)&&(!to||day<=to);
+ });
+}
+function renderQueueHistory(){
+ if(!sessionAuthenticated||persistentAgendaMode||$('#login').open){$('#content').innerHTML='<p role="status">Histórico indisponível nesta sessão.</p>';return;}
+ const rows=queueHistoryRows().slice().sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+ $('#content').innerHTML=`<section aria-labelledby="queue-history-heading"><h2 id="queue-history-heading" tabindex="-1">Histórico da fila</h2><p>Consulta somente leitura dos atendimentos que já passaram pela espera. A fila atual continua na Visão geral.</p><form id="queue-history-form" class="queue-consultation-controls"><label>Período inicial<input type="date" name="from" value="${esc(window.queueHistoryFrom||'')}"></label><label>Período final<input type="date" name="to" value="${esc(window.queueHistoryTo||'')}"></label><label>Placa ou cliente<input name="query" maxlength="100" value="${esc(window.queueHistoryQuery||'')}" placeholder="Buscar por placa ou cliente"></label><div class="actions"><button type="submit">Consultar histórico</button><button type="button" id="clear-queue-history">Limpar filtros</button></div></form><p role="status" aria-live="polite">${rows.length} atendimento(s) no histórico</p><section class="report-table-wrap" aria-label="Atendimentos que passaram pela fila"><table class="report-table"><thead><tr><th>Data/horário</th><th>Cliente</th><th>Carro/placa</th><th>Serviço</th><th>Chegada</th><th>Saída da espera</th><th>Situação</th><th>Ação</th></tr></thead><tbody>${rows.map(order=>`<tr><td>${order.created?esc(unitTimestamp(order.created)):'—'}</td><td>${esc(order.customer||'Cliente presencial')}</td><td>${esc(order.model||'Modelo não informado')}<br><strong>${esc(order.plate||'Sem placa')}</strong></td><td>${esc(serviceName(order))}</td><td>${order.created?esc(unitTimestamp(order.created)):'—'}</td><td>${order.started?esc(unitTimestamp(order.started)):'Não registrado'}</td><td>${esc(labels[order.status]||order.status||'Não informado')}</td><td><button type="button" data-detail="${esc(order.id)}">Abrir OS</button></td></tr>`).join('')||'<tr><td colspan="8">Nenhum atendimento corresponde aos filtros.</td></tr>'}</tbody></table></section></section>`;
+}
+document.addEventListener('submit',event=>{if(event.target.id!=='queue-history-form')return;event.preventDefault();const form=event.target;window.queueHistoryFrom=form.elements.from.value;window.queueHistoryTo=form.elements.to.value;window.queueHistoryQuery=form.elements.query.value.trim().slice(0,100);renderQueueHistory();});
+document.addEventListener('click',event=>{if(!event.target.closest('#clear-queue-history'))return;window.queueHistoryFrom='';window.queueHistoryTo='';window.queueHistoryQuery='';renderQueueHistory();});
+function renderHomeOperations(snapshot,draft){
+ const hub=document.querySelector('#dashboard-home-hub');if(!hub)return;
+ let panel=hub.querySelector('#home-operation-details');
+ if(!panel){panel=document.createElement('section');panel.id='home-operation-details';hub.append(panel);}
+ if(!sessionAuthenticated||persistentAgendaMode||$('#login').open||!unitClock||!Array.isArray(orders)){panel.innerHTML='<p role="status">Resumo da operação indisponível nesta sessão.</p>';return;}
+ const filtersWereOpen=panel.querySelector('#home-queue-filters')?.open===true;
+ const today=unitToday(),all=orders,active=all.filter(o=>o.status!=='entregue'),working=active.filter(o=>['lavagem','acabamento','qualidade'].includes(o.status)),ready=active.filter(o=>o.status==='pronto'),done=all.filter(o=>o.status==='entregue'&&o.delivered_at&&unitDay(o.delivered_at)===today),waiting=waitingOrders();
+ const fb=availableStartBays();
+ const pending=all.filter(o=>!o.payment&&o.created&&unitDay(o.created)===today);
+ const total=pending.every(o=>Number.isSafeInteger(o.amount)&&o.amount>=0)?pending.reduce((sum,o)=>sum+o.amount,0):null;
+ const row=o=>'<li><strong>'+esc(o.plate||'—')+'</strong><span>'+esc(o.customer||'Cliente presencial')+' · '+esc(o.model||'Veículo')+'<small>'+esc(serviceName(o))+' · '+esc(labels[o.status]||o.status)+(o.status==='pronto'?' · '+(o.payment?'Pago':'Pagamento pendente'):'')+'</small></span><button type="button" data-detail="'+esc(o.id)+'">Abrir OS</button></li>';
+ const rows=(items,empty)=>items.map(row).join('')||'<li>'+empty+'</li>';
+ panel.innerHTML='<section class="overview-panel" aria-labelledby="home-queue-title"><h2 id="home-queue-title">Fila atual de atendimento</h2><p>'+waiting.length+' aguardando · '+(fb===null?'Boxes indisponíveis':fb.length+' box(es) livre(s)')+'</p>'+ (queuePanelHtml()||'<p class="empty" role="status">Nenhum veículo aguardando atendimento.</p>')+'</section><section class="overview-panel"><h2>Em operação agora</h2><h3>Lavagem, acabamento e qualidade · '+working.length+'</h3><ul>'+rows(working,'Nenhum veículo nesta etapa.')+'</ul><h3>Prontos para retirada · '+ready.length+'</h3><ul>'+rows(ready,'Nenhum veículo pronto.')+'</ul></section><section class="overview-panel"><h2>Concluídos hoje · '+done.length+'</h2><ul>'+rows(done,'Nenhum atendimento concluído hoje.')+'</ul></section><section class="overview-panel"><h2>Financeiro de hoje</h2><p>Recebimentos liquidados: <strong>'+esc(snapshot?.received??'Indisponível')+'</strong></p><p>Entradas de hoje sem pagamento: <strong>'+esc(total===null||!Number.isSafeInteger(total)?'Indisponível':money(total))+'</strong></p><button type="button" data-view="finance">Abrir Financeiro</button></section>';
+ const queue=panel.querySelector('.queue-panel'),form=queue?.querySelector('#queue-consultation-form');
+ if(form){const details=document.createElement('details');details.id='home-queue-filters';const summary=document.createElement('summary');summary.textContent='Filtros e explicação da fila';details.append(summary);details.open=filtersWereOpen||Boolean(draft?.focus);form.before(details);const note=queue.querySelector('.overview-foot');if(note)details.append(note);details.append(form);}
+ restoreQueueConsultationDraft(draft);
+}
 function renderQueueView(){
  const draft=captureQueueConsultationDraft();
  $('#content').innerHTML=`<section aria-labelledby="queue-view-heading"><h2 id="queue-view-heading" tabindex="-1">Fila de atendimento</h2><p>Consulta dos veículos aguardando na demonstração. Abrir uma OS não inicia o serviço automaticamente.</p><button type="button" data-view="operation">Voltar à Visão geral</button>${queuePanelHtml()||'<p class="empty" role="status">Nenhum veículo aguardando atendimento. Os veículos em serviço continuam na Visão geral.</p>'}</section>`;
  restoreQueueConsultationDraft(draft);
 }
-function queueOverviewShortcutHtml(){return `<section class="overview-panel"><h2>Fila de atendimento</h2><p>${waitingOrders().length} veículo(s) aguardando. Consulte a fila completa, prioridades e estimativas na tela dedicada.</p><button type="button" data-view="queue">Abrir fila de atendimento</button></section>`;}
+function queueOverviewShortcutHtml(){return '<section class="overview-panel"><h2>Fila de atendimento</h2><p>A fila operacional permanece no Início.</p><button type="button" data-view="home">Abrir fila atual no Início</button></section>';}
 function queueDetailHtml(order){if(order.status!=='aguardando')return '';const position=waitingOrders().findIndex(item=>item.id===order.id)+1;return `<section class="queue-detail"><p><strong>${position}º na fila</strong> · ${queueWaitLabel(order)}${queuePriorityValue(order.queue_priority)?' · Prioridade registrada':''}</p>${queuePriorityValue(order.queue_priority)?`<p>Motivo: ${esc(order.queue_reason)}</p>`:''}<button data-queue-priority="${/* ORDER_ID_ESCAPE_START */esc(order.id)/* ORDER_ID_ESCAPE_END */}">${queuePriorityValue(order.queue_priority)?'Retirar prioridade':'Definir prioridade'}</button></section>`;}
 // QUEUE_PRIORITY_OWNER_START
 let queuePriorityOwner=null;
@@ -6879,9 +6925,10 @@ $('#reservation-review-dialog').addEventListener('close',()=>{if(!$('#reservatio
 window.addEventListener('pagehide',clearReservationReview);
 window.addEventListener('popstate',clearReservationReview);
 </script><script>let configDirty=false,navigationRequest=0,navigationIntent=0;
-const viewTitles={home:'Início','local-diagnostics':'Diagnóstico local DEMO',queue:'Fila de atendimento',additional:'Serviços adicionais',operation:'Pátio',agenda:'Agenda',customers:'Clientes e veículos',reports:'Indicadores',history:'Ordens de serviço',finance:'Financeiro',settings:'Configurações','unit-setup':'Primeiros passos da unidade',tests:'Testes'};
-const sectionTitles={home:'Escolha uma área','local-diagnostics':'Observações sanitizadas desta sessão',queue:'Veículos aguardando atendimento',additional:'Oferta complementar · demonstração isolada',operation:'Fluxo de veículos',agenda:'Agendamentos da unidade',customers:'Veículos e atendimentos',reports:'Resultados do período',history:'Ordens de serviço',finance:'Caixa e pagamentos',settings:'Configurar unidade','unit-setup':'Conferir dados da unidade',tests:'Roteiro manual · 89 verificações'};
+const viewTitles={home:'Início','local-diagnostics':'Diagnóstico local DEMO',queue:'Fila de atendimento','queue-history':'Histórico da fila',additional:'Serviços adicionais',operation:'Pátio',agenda:'Agenda',customers:'Clientes e veículos',reports:'Indicadores',history:'Ordens de serviço',finance:'Financeiro',settings:'Configurações','unit-setup':'Primeiros passos da unidade',tests:'Testes'};
+const sectionTitles={home:'Escolha uma área','local-diagnostics':'Observações sanitizadas desta sessão',queue:'Veículos aguardando atendimento','queue-history':'Atendimentos que passaram pela fila',additional:'Oferta complementar · demonstração isolada',operation:'Fluxo de veículos',agenda:'Agendamentos da unidade',customers:'Veículos e atendimentos',reports:'Resultados do período',history:'Ordens de serviço',finance:'Caixa e pagamentos',settings:'Configurar unidade','unit-setup':'Conferir dados da unidade',tests:'Roteiro manual · 89 verificações'};
 async function navigateTo(destination,{focusTarget=null,bookingConfirmation=null/* CONSULTATION_AVAILABILITY_NAV_OPTION_START */,consultationAvailability=null/* CONSULTATION_AVAILABILITY_NAV_OPTION_END *//* CONSULTATION_INCIDENTS_NAV_OPTION_START */,consultationIncidents=null/* CONSULTATION_INCIDENTS_NAV_OPTION_END */}={}){
+ if(destination==='queue')destination='home';
  if(!viewTitles[destination])return false;
  /* CONSULTATION_INCIDENTS_NAV_GUARD_START */if(consultationIncidents&&(destination!=='operation'||!consultationIncidentsNavigationCurrent(consultationIncidents)))return false;/* CONSULTATION_INCIDENTS_NAV_GUARD_END */
  /* CONSULTATION_AVAILABILITY_NAV_GUARD_START */if(consultationAvailability&&(destination!=='agenda'||!consultationAvailabilityNavigationCurrent(consultationAvailability)))return false;/* CONSULTATION_AVAILABILITY_NAV_GUARD_END */
@@ -6934,7 +6981,7 @@ async function navigateTo(destination,{focusTarget=null,bookingConfirmation=null
  if(view==='reports'&&destination!=='reports')resetReportServiceFilter();
  if(view==='operation'&&destination!=='operation')resetOperationResponsibleFilter();
  if(view==='agenda'&&destination!=='agenda')resetAgendaBoxFilter();
- if(view==='queue'&&destination!=='queue')resetQueueConsultation();
+ if(['queue','home'].includes(view)&&destination!=='home')resetQueueConsultation();
  if(typeof clearSimulatedOfferLink==='function')clearSimulatedOfferLink();
  if(view==='additional')additionalState=LaviaAdditionalServices.initial();
  /* CONSULTATION_AVAILABILITY_NAV_BEGIN_START */if(consultationAvailability&&!beginConsultationAvailability(consultationAvailability))return false;if(view==='agenda'&&destination!=='agenda')agendaConsultationChoice=null;/* CONSULTATION_AVAILABILITY_NAV_BEGIN_END */
@@ -6943,7 +6990,7 @@ async function navigateTo(destination,{focusTarget=null,bookingConfirmation=null
  view=destination;configDirty=false;
  const selectedView=view==='unit-setup'?'settings':view;
  document.querySelectorAll('nav button').forEach(button=>{const selected=button.dataset.view===selectedView;button.classList.toggle('selected',selected);if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});
- $('#mobile-menu').close();const moreSelected=['local-diagnostics','queue','operation','history','reports','settings','unit-setup','additional','tests','finance'].includes(view);$('#mobile-more').classList.toggle('selected',moreSelected);if(moreSelected)$('#mobile-more').setAttribute('aria-current','page');else $('#mobile-more').removeAttribute('aria-current');
+ $('#mobile-menu').close();const moreSelected=['local-diagnostics','queue','queue-history','operation','history','reports','settings','unit-setup','additional','tests','finance'].includes(view);$('#mobile-more').classList.toggle('selected',moreSelected);if(moreSelected)$('#mobile-more').setAttribute('aria-current','page');else $('#mobile-more').removeAttribute('aria-current');
  $('#title').textContent=viewTitles[view];$('#section-title').textContent=sectionTitles[view];
  $('#search').value='';$('#stage').value='all';
  if(bookingDay){resetAgendaBoxFilter();$('#agenda-day').value=bookingDay;$('#agenda-status').value='all';}
@@ -7501,7 +7548,7 @@ render=function(){
  document.body.classList.remove('test-suite-active');return renderWithoutTestSuite();
 };
 </script>
-<script src="assets/carwash-official-flow-integrations-f86.js?v=20261224-release2"></script><script src="assets/receber-os-f86.js?v=20261225-historico-3732c049"></script>
+<script src="assets/carwash-official-flow-integrations-f86.js?v=20261225-inicio-fila-r1"></script><script src="assets/receber-os-f86.js?v=20261225-historico-3732c049"></script>
 <style id="patio-list-approval-9a-20261225">
 .patio-list{display:grid;gap:0;border:1px solid #cfe0ef;border-radius:12px;overflow:hidden;background:#fff}
 .patio-list-head,.patio-row{display:grid;grid-template-columns:90px minmax(90px,1fr) minmax(130px,1.15fr) minmax(130px,1fr) minmax(110px,1fr) 78px minmax(135px,1fr) minmax(175px,1.2fr);gap:10px;align-items:center;padding:12px 14px}
@@ -7522,5 +7569,23 @@ render=function(){
  const start=()=>{const summary=document.getElementById('operation-summary');if(summary){observer.observe(summary,{childList:true});addPatioSummary();}else setTimeout(start,50)};
  start();
 })();
+</script>
+<style id="home-operations-incremental">
+#home-operation-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:15px 0}
+#home-operation-details>.overview-panel:first-child{grid-column:1/-1}
+#home-operation-details .overview-panel{min-width:0}
+#home-operation-details .queue-panel{margin:0;padding:8px;border:none}
+#home-operation-details ul{list-style:none;padding:0;margin:0}
+#home-operation-details li{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#dce5ef);overflow-wrap:anywhere}
+#home-operation-details li span{flex:1;min-width:0}#home-operation-details li small{display:block;color:var(--muted,#64798b)}
+@media(max-width:800px){#home-operation-details{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script id="queue-history-nav-incremental">
+document.querySelectorAll('aside nav [data-view="queue"], #mobile-menu [data-view="queue"]').forEach(button=>{
+ button.dataset.view='queue-history';button.setAttribute('aria-label','4. Histórico da fila');
+ const full=button.querySelector('.flow-nav-full'),short=button.querySelector('.flow-nav-short'),strong=button.querySelector('strong');
+ if(full)full.textContent='4. Histórico da fila';if(short)short.textContent='Histórico';
+ if(strong){strong.textContent='4. Histórico da fila';const info=strong.nextElementSibling;if(info)info.textContent='Consultar atendimentos que passaram pela espera';}
+});
 </script>
 </body></html>
