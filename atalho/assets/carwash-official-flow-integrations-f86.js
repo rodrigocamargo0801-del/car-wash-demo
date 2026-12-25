@@ -45,7 +45,7 @@ function relevantBookings(periodKey,{future=false}={}){
 function bookingLine(item,p){const stamp=item.starts_at*1000,day=dayOf(stamp),when=timeFmt.format(new Date(stamp));return '<li><time datetime="'+new Date(stamp).toISOString()+'">'+escape(when+(p==='today'?'':' · '+day.slice(8)+'/'+day.slice(5,7)))+'</time><strong>'+escape(clean(item.customer||item.name))+'</strong><span>'+escape(clean(item.model||item.vehicle_model))+'</span><span>'+escape(clean(item.service_name||item.service))+'</span></li>'}
 function sectionHtml(p,rows){
  const inner=rows===null?'<p role="status">Agendamentos indisponíveis nesta demonstração.</p>':rows.length?'<ol class="official-next-list">'+rows.slice(0,3).map(item=>bookingLine(item,p)).join('')+'</ol>':'<p role="status">Nenhum próximo agendamento neste período.</p>';
- return '<div class="official-next-heading"><h3 id="official-next-title">Próximos agendamentos</h3>'+(rows?.length?'<button type="button" data-official-open-agenda>Ver todos</button>':'')+'</div>'+inner;
+ return '<div class="official-next-heading"><h3 id="official-next-title">Próximos agendamentos'+(rows===null?'':' · '+rows.length+' próximo(s), até 3 exibidos')+'</h3>'+(rows?.length?'<button type="button" data-official-open-agenda>Ver agenda</button>':'')+'</div>'+inner;
 }
 const mapping={agenda:'agenda',active:'operation',bays:'operation',ready:'operation',received:'finance',completed:'history',customers:'receive',services:'history'};
 const title={agenda:'Agendamentos',active:'Em lavagem, acabamento e qualidade',bays:'Boxes livres agora',ready:'Prontos para retirada',received:'Recebimentos',completed:'Atendimentos concluídos',customers:'Clientes distintos atendidos',services:'Limpezas concluídas',upcoming:'Próximos agendamentos'};
@@ -62,14 +62,14 @@ function enhanceHome(){
  const anchor=doc.querySelector('.dashboard-kpi-grid');if(!anchor)return;
  setupStyle();
  let section=doc.querySelector('.official-next-appointments');
- if(!section){section=doc.createElement('section');section.className='official-next-appointments';section.setAttribute('aria-labelledby','official-next-title');anchor.after(section);}
+ if(!section){section=doc.createElement('section');section.className='official-next-appointments';section.setAttribute('aria-labelledby','official-next-title');(anchor.querySelector('[data-dashboard-kpi=agenda]')||anchor).append(section);}
  const p=period(),rows=relevantBookings(p,{future:true}),html=sectionHtml(p,rows);
  if(section.innerHTML!==html)section.innerHTML=html;
  anchor.querySelectorAll('[data-dashboard-kpi]').forEach(card=>{
    const key=card.dataset.dashboardKpi;if(!mapping[key])return;
    let b=card.querySelector('[data-official-kpi-detail]');
    if(!b){b=doc.createElement('button');b.type='button';b.textContent='Ver detalhes';b.dataset.officialKpiDetail=key;b.className='official-kpi-detail';b.setAttribute('aria-label','Ver detalhes: '+title[key]);card.appendChild(b);}
-   b.disabled=!ready()||card.querySelector('strong')?.textContent==='Indisponível';
+   b.disabled=!ready()||card.querySelector('strong')?.textContent==='Indisponível'; if(key==='agenda'){card.querySelector(':scope > small').textContent='No período selecionado · dados fictícios';b.hidden=Boolean(rows?.length);b.textContent='Ver agenda';}
  });
 }
 const unitRows=()=>ready()&&typeof demoOrders!=='undefined'&&Array.isArray(demoOrders)?demoOrders:null;

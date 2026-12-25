@@ -954,7 +954,7 @@ function dashboardDayProjection(){
 }
 /* DASHBOARD_DAY_SUMMARY_END */
 function render(){
- if(view!=='home'||!sessionAuthenticated||persistentAgendaMode)document.querySelector('#home-operation-details')?.remove();
+ if(view!=='home'||!sessionAuthenticated||persistentAgendaMode)document.querySelectorAll('#home-operation-details .home-kpi-details').forEach(el=>el.replaceChildren());
  /* AGENDA_DAY_PREPARE_START */if(globalThis.CarWashAgendaDay)globalThis.CarWashAgendaDay.prepare(document,{view,subview:agendaSubview,persistent:persistentAgendaMode});/* AGENDA_DAY_PREPARE_END */
  /* DASHBOARD_TABS_RENDER_START */if(globalThis.CarWashDashboardTabs){globalThis.CarWashDashboardTabs.syncView(view,document);if(view==='home'){const draft=captureQueueConsultationDraft(),snapshot=dashboardDayProjection();globalThis.CarWashDashboardTabs.renderHome(document,snapshot);renderHomeOperations(snapshot,draft);return;}}/* DASHBOARD_TABS_RENDER_END */
  /* HISTORY_EXACT_ID_RENDER_GUARD_START */if(typeof prepareHistoryExactRender==='function'&&prepareHistoryExactRender())return;/* HISTORY_EXACT_ID_RENDER_GUARD_END */
@@ -6370,7 +6370,7 @@ function queueConsultationRows(queue,forecast,query='',filter='all',minimum='all
 }
 function queueConsultationResultsHtml(queue,forecast){
  const state=queueConsultationState(),now=unitNowMs(),candidates=queueConsultationRows(queue,forecast,state.query,state.filter,'all',now),unknown=candidates.filter(row=>row.wait===null).length,rows=queueConsultationRows(queue,forecast,state.query,state.filter,state.minimum,now);
- return `<p role="status" aria-live="polite" aria-atomic="true">${rows.length} de ${queue.length} aguardando · posições na fila completa${state.minimum==='all'?'':' · espera de pelo menos '+state.minimum+' min'}</p><p>${unknown} registro(s) desta busca sem espera determinável${state.minimum==='all'?'; permanecem visíveis':'; não incluídos no mínimo escolhido; selecione Todas as esperas para conferir'}. Tempo de espera não comprova atraso ou descumprimento de prazo. Entrada futura de exemplo não representa espera já ocorrida.</p><div class="queue-list">${rows.map(({order,position,predicted,wait})=>`<article class="queue-row"><span class="queue-number">${position}</span><div class="queue-vehicle"><strong>${esc(order.plate)}</strong><span>${esc(order.customer||'Cliente presencial')} · ${esc(order.model||'Modelo não informado')}</span><span>${esc(serviceName(order))} · ${order.duration||60} min</span><small>Chegada: ${order.created&&Number.isFinite(Date.parse(order.created))?esc(unitTimestamp(order.created)):'não registrada'} · ${wait===null?'Espera não determinada (entrada inválida ou futura)':'Espera atual: '+wait+' min'}${queuePriorityValue(order.queue_priority)?' · Prioridade: '+esc(order.queue_reason||'Registrada'):''}</small></div><div class="queue-estimate"><span>Início estimado</span><strong>${predicted?.start?'≈ '+bookingClock(predicted.start,scheduleConfig.utc_offset):'A combinar'}</strong><small>${predicted?.start?'Box '+predicted.bay+' · '+offsetLabel(scheduleConfig.utc_offset):esc(predicted?.reason||'Atualize os dados')}</small></div><div class="queue-actions"><button data-detail="${esc(order.id)}">Abrir OS</button>${position===1&&availableStartBays()?.length?`<button type="button" data-advance="${esc(order.id)}">Iniciar lavagem</button>`:'<button type="button" disabled>Iniciar lavagem</button>'}<button data-queue-priority="${esc(order.id)}">${queuePriorityValue(order.queue_priority)?'Retirar prioridade':'Definir prioridade'}</button></div></article>`).join('')||'<p>Nenhum veículo corresponde a esta consulta. Limpe os filtros para ver toda a fila.</p>'}</div>`;
+ return `<p role="status" aria-live="polite" aria-atomic="true">${rows.length} de ${queue.length} aguardando · posições na fila completa${state.minimum==='all'?'':' · espera de pelo menos '+state.minimum+' min'}</p>${view==='home'?`<p>${unknown?unknown+' registro(s) sem espera determinável. Confira a explicação.':''}</p>`:`<p>${unknown} registro(s) desta busca sem espera determinável${state.minimum==='all'?'; permanecem visíveis':'; não incluídos no mínimo escolhido; selecione Todas as esperas para conferir'}. Tempo de espera não comprova atraso ou descumprimento de prazo. Entrada futura de exemplo não representa espera já ocorrida.</p>`}<div class="queue-list">${rows.map(({order,position,predicted,wait})=>`<article class="queue-row"><span class="queue-number">${position}</span><div class="queue-vehicle"><strong>${esc(order.plate)}</strong><span>${esc(order.customer||'Cliente presencial')} · ${esc(order.model||'Modelo não informado')}</span><span>${esc(serviceName(order))} · ${order.duration||60} min</span><small>Chegada: ${order.created&&Number.isFinite(Date.parse(order.created))?esc(unitTimestamp(order.created)):'não registrada'} · ${wait===null?'Espera não determinada (entrada inválida ou futura)':'Espera atual: '+wait+' min'}${queuePriorityValue(order.queue_priority)?' · Prioridade: '+esc(order.queue_reason||'Registrada'):''}</small></div><div class="queue-estimate"><span>Início estimado</span><strong>${predicted?.start?'≈ '+bookingClock(predicted.start,scheduleConfig.utc_offset):'A combinar'}</strong><small>${predicted?.start?'Box '+predicted.bay+' · '+offsetLabel(scheduleConfig.utc_offset):esc(predicted?.reason||'Atualize os dados')}</small></div><div class="queue-actions"><button data-detail="${esc(order.id)}">Abrir OS</button>${position===1&&availableStartBays()?.length?`<button type="button" data-advance="${esc(order.id)}">Iniciar lavagem</button>`:'<button type="button" disabled>Iniciar lavagem</button>'}<button data-queue-priority="${esc(order.id)}">${queuePriorityValue(order.queue_priority)?'Retirar prioridade':'Definir prioridade'}</button></div></article>`).join('')||'<p>Nenhum veículo corresponde a esta consulta. Limpe os filtros para ver toda a fila.</p>'}</div>`;
 }
 function queuePanelHtml(){
  const queue=waitingOrders();if(!queue.length)return '';
@@ -6430,20 +6430,40 @@ function renderQueueHistory(){
 document.addEventListener('submit',event=>{if(event.target.id!=='queue-history-form')return;event.preventDefault();const form=event.target;window.queueHistoryFrom=form.elements.from.value;window.queueHistoryTo=form.elements.to.value;window.queueHistoryQuery=form.elements.query.value.trim().slice(0,100);renderQueueHistory();});
 document.addEventListener('click',event=>{if(!event.target.closest('#clear-queue-history'))return;window.queueHistoryFrom='';window.queueHistoryTo='';window.queueHistoryQuery='';renderQueueHistory();});
 function renderHomeOperations(snapshot,draft){
- const hub=document.querySelector('#dashboard-home-hub');if(!hub)return;
- let panel=hub.querySelector('#home-operation-details');
- if(!panel){panel=document.createElement('section');panel.id='home-operation-details';hub.append(panel);}
- if(!sessionAuthenticated||persistentAgendaMode||$('#login').open||!unitClock||!Array.isArray(orders)){panel.innerHTML='<p role="status">Resumo da operação indisponível nesta sessão.</p>';return;}
- const filtersWereOpen=panel.querySelector('#home-queue-filters')?.open===true;
- const today=unitToday(),all=orders,active=all.filter(o=>o.status!=='entregue'),working=active.filter(o=>['lavagem','acabamento','qualidade'].includes(o.status)),ready=active.filter(o=>o.status==='pronto'),done=all.filter(o=>o.status==='entregue'&&o.delivered_at&&unitDay(o.delivered_at)===today),waiting=waitingOrders();
- const fb=availableStartBays();
- const pending=all.filter(o=>!o.payment&&o.created&&unitDay(o.created)===today);
+ const hub=document.querySelector('#dashboard-home-hub'),grid=hub?.querySelector('.dashboard-kpi-grid');if(!grid)return;
+ grid.id='home-operation-details';
+ const filtersWereOpen=grid.querySelector('#home-queue-filters')?.open===true;
+ const cards=key=>grid.querySelector('[data-dashboard-kpi="'+key+'"]');
+ let queueCard=grid.querySelector('#home-queue-card');
+ if(!queueCard){queueCard=document.createElement('article');queueCard.id='home-queue-card';queueCard.className='dashboard-kpi';queueCard.innerHTML='<span>Fila atual de atendimento</span><strong id="home-queue-title">Indisponível</strong><small>Agora · ordem e prioridades</small><div class="home-kpi-details"></div>';cards('agenda').after(queueCard);}
+ const put=(key,markup)=>{const card=cards(key);if(!card)return;let part=card.querySelector('.home-kpi-details');if(!part){part=document.createElement('div');part.className='home-kpi-details';card.append(part);}part.innerHTML=markup;};
+ const format=items=>'<ul class="home-card-list">'+items.join('')+'</ul>';
+ const unavailable='<p role="status">Informação indisponível nesta sessão.</p>';
+ if(!sessionAuthenticated||persistentAgendaMode||$('#login').open||!unitClock||!Array.isArray(orders)){grid.querySelectorAll('.home-kpi-details').forEach(el=>el.innerHTML=unavailable);queueCard.querySelector('strong').textContent='Indisponível';return;}
+ const today=unitToday(),all=orders,active=all.filter(o=>o.status!=='entregue'),working=active.filter(o=>['lavagem','acabamento','qualidade'].includes(o.status)),ready=active.filter(o=>o.status==='pronto'),waiting=waitingOrders(),fb=availableStartBays();
+ const period=grid.closest('#dashboard-indicator-panel')?.querySelector('[data-dashboard-period][aria-pressed="true"]')?.dataset.dashboardPeriod||'today';
+ const start=period==='month'?today.slice(0,7)+'-01':period==='week'?shiftDay(today,-(new Date(today+'T12:00:00Z').getUTCDay()+6)%7):today;
+ const within=value=>{const d=unitDay(value);return d&&d>=start&&d<=today;};
+ const done=all.filter(o=>o.status==='entregue'&&o.delivered_at&&within(o.delivered_at));
+ const pending=all.filter(o=>!o.payment&&o.created&&within(o.created));
  const total=pending.every(o=>Number.isSafeInteger(o.amount)&&o.amount>=0)?pending.reduce((sum,o)=>sum+o.amount,0):null;
- const row=o=>'<li><strong>'+esc(o.plate||'—')+'</strong><span>'+esc(o.customer||'Cliente presencial')+' · '+esc(o.model||'Veículo')+'<small>'+esc(serviceName(o))+' · '+esc(labels[o.status]||o.status)+(o.status==='pronto'?' · '+(o.payment?'Pago':'Pagamento pendente'):'')+'</small></span><button type="button" data-detail="'+esc(o.id)+'">Abrir OS</button></li>';
- const rows=(items,empty)=>items.map(row).join('')||'<li>'+empty+'</li>';
- panel.innerHTML='<section class="overview-panel" aria-labelledby="home-queue-title"><h2 id="home-queue-title">Fila atual de atendimento</h2><p>'+waiting.length+' aguardando · '+(fb===null?'Boxes indisponíveis':fb.length+' box(es) livre(s)')+'</p>'+ (queuePanelHtml()||'<p class="empty" role="status">Nenhum veículo aguardando atendimento.</p>')+'</section><section class="overview-panel"><h2>Em operação agora</h2><h3>Lavagem, acabamento e qualidade · '+working.length+'</h3><ul>'+rows(working,'Nenhum veículo nesta etapa.')+'</ul><h3>Prontos para retirada · '+ready.length+'</h3><ul>'+rows(ready,'Nenhum veículo pronto.')+'</ul></section><section class="overview-panel"><h2>Concluídos hoje · '+done.length+'</h2><ul>'+rows(done,'Nenhum atendimento concluído hoje.')+'</ul></section><section class="overview-panel"><h2>Financeiro de hoje</h2><p>Recebimentos liquidados: <strong>'+esc(snapshot?.received??'Indisponível')+'</strong></p><p>Entradas de hoje sem pagamento: <strong>'+esc(total===null||!Number.isSafeInteger(total)?'Indisponível':money(total))+'</strong></p><button type="button" data-view="finance">Abrir Financeiro</button></section>';
- const queue=panel.querySelector('.queue-panel'),form=queue?.querySelector('#queue-consultation-form');
- if(form){const details=document.createElement('details');details.id='home-queue-filters';const summary=document.createElement('summary');summary.textContent='Filtros e explicação da fila';details.append(summary);details.open=filtersWereOpen||Boolean(draft?.focus);form.before(details);const note=queue.querySelector('.overview-foot');if(note)details.append(note);details.append(form);}
+ const row=o=>'<li><div><b>'+esc(o.plate||'—')+'</b><span>'+esc(o.customer||'Cliente presencial')+' · '+esc(o.model||'Veículo')+'</span><small>'+esc(serviceName(o))+' · '+esc(labels[o.status]||o.status)+(o.status==='pronto'?' · '+(o.payment?'Pago':'Pagamento pendente'):'')+'</small></div><button type="button" data-detail="'+esc(o.id)+'">Abrir OS</button></li>';
+ const rows=(items,empty)=>format(items.map(row).concat(items.length?[]:['<li>'+empty+'</li>']));
+ const safe=(key,markup)=>put(key,cards(key)?.querySelector(':scope > strong')?.textContent==='Indisponível'?unavailable:markup);
+ queueCard.querySelector('strong').textContent=String(waiting.length);
+ queueCard.querySelector('.home-kpi-details').innerHTML=(queuePanelHtml()||'<p role="status">Nenhum veículo aguardando atendimento.</p>');
+ safe('active',rows(working,'Nenhum veículo nesta etapa.'));
+ const boxes=Array.isArray(fb)&&Number.isInteger(unitConfig?.bay_count)?Array.from({length:unitConfig.bay_count},(_,i)=>i+1):null;
+ safe('bays',boxes?format(boxes.map(b=>{const o=active.find(o=>o.bay===b);return '<li><div><b>Box '+b+' · '+(o?'Ocupado':'Livre')+'</b>'+(o?'<span>'+esc(o.plate||'—')+' · '+esc(o.customer||'Cliente presencial')+'</span><small>'+esc(serviceName(o))+'</small>':'')+'</div></li>';})):unavailable);
+ safe('ready',rows(ready,'Nenhum veículo pronto.'));
+ safe('completed',rows(done,'Nenhum atendimento concluído neste período.'));
+ const group=(key,items)=>{const map=new Map();for(const o of items){const k=key(o);if(!map.has(k))map.set(k,[]);map.get(k).push(o);}return [...map.values()];};
+ safe('customers',format(group(o=>o.contact_id,done).map(g=>'<li><div><b>'+esc(g[0].customer||'Cliente presencial')+'</b><small>'+g.length+' atendimento(s)</small></div></li>').concat(done.length?[]:['<li>Nenhum cliente atendido neste período.</li>'])));
+ safe('services',format(group(o=>o.service,done).map(g=>'<li><div><b>'+esc(serviceName(g[0]))+'</b><small>'+g.length+' concluído(s)</small></div></li>').concat(done.length?[]:['<li>Nenhum serviço concluído neste período.</li>'])));
+ let amounts=null;try{amounts={pix:0,cartao:0,dinheiro:0};for(let d=start;d<=today;d=shiftDay(d,1)){const c=demoCashSummary(d,unitClock.offset);for(const k of Object.keys(amounts)){if(!Number.isSafeInteger(c.received[k]))throw Error();amounts[k]+=c.received[k];if(!Number.isSafeInteger(amounts[k]))throw Error();}}}catch{amounts=null;}
+ safe('received',amounts?format([['Pix',amounts.pix],['Cartão',amounts.cartao],['Dinheiro',amounts.dinheiro]].map(([n,v])=>'<li><span>'+n+'</span><b>'+esc(money(v))+'</b></li>').concat('<li><span>Entradas do período sem pagamento</span><b>'+esc(total===null||!Number.isSafeInteger(total)?'Indisponível':money(total))+'</b></li>')):unavailable);
+ const queue=queueCard.querySelector('.queue-panel'),form=queue?.querySelector('#queue-consultation-form');
+ if(form){const details=document.createElement('details');details.id='home-queue-filters';const summary=document.createElement('summary');summary.textContent='Filtros e explicação da fila';details.append(summary);details.open=filtersWereOpen||Boolean(draft?.focus);form.before(details);const note=queue.querySelector('.overview-foot');if(note)details.append(note);const caveat=document.createElement('p');caveat.textContent='Tempo de espera não comprova atraso ou descumprimento de prazo. Entrada futura de exemplo não representa espera já ocorrida. Registros sem espera determinável não entram no mínimo escolhido; selecione Todas as esperas para conferir.';details.append(caveat);details.append(form);}
  restoreQueueConsultationDraft(draft);
 }
 function renderQueueView(){
@@ -7548,7 +7568,7 @@ render=function(){
  document.body.classList.remove('test-suite-active');return renderWithoutTestSuite();
 };
 </script>
-<script src="assets/carwash-official-flow-integrations-f86.js?v=20261225-inicio-fila-r1"></script><script src="assets/receber-os-f86.js?v=20261225-historico-3732c049"></script>
+<script src="assets/carwash-official-flow-integrations-f86.js?v=20261225-cartoes-r1"></script><script src="assets/receber-os-f86.js?v=20261225-historico-3732c049"></script>
 <style id="patio-list-approval-9a-20261225">
 .patio-list{display:grid;gap:0;border:1px solid #cfe0ef;border-radius:12px;overflow:hidden;background:#fff}
 .patio-list-head,.patio-row{display:grid;grid-template-columns:90px minmax(90px,1fr) minmax(130px,1.15fr) minmax(130px,1fr) minmax(110px,1fr) 78px minmax(135px,1fr) minmax(175px,1.2fr);gap:10px;align-items:center;padding:12px 14px}
@@ -7571,14 +7591,27 @@ render=function(){
 })();
 </script>
 <style id="home-operations-incremental">
-#home-operation-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:15px 0}
-#home-operation-details>.overview-panel:first-child{grid-column:1/-1}
-#home-operation-details .overview-panel{min-width:0}
-#home-operation-details .queue-panel{margin:0;padding:8px;border:none}
-#home-operation-details ul{list-style:none;padding:0;margin:0}
-#home-operation-details li{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#dce5ef);overflow-wrap:anywhere}
-#home-operation-details li span{flex:1;min-width:0}#home-operation-details li small{display:block;color:var(--muted,#64798b)}
-@media(max-width:800px){#home-operation-details{grid-template-columns:minmax(0,1fr)}}
+#home-operation-details{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:12px}
+#home-operation-details .dashboard-kpi{min-width:0;padding:14px;min-height:0}
+#home-operation-details .dashboard-kpi>strong{font-size:28px}
+#home-operation-details .home-kpi-details{margin-top:4px;border-top:1px solid var(--line,#dce5ef);padding-top:6px;min-width:0}
+#home-operation-details .home-card-list{list-style:none;padding:0;margin:0}
+#home-operation-details .home-card-list li{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line,#dce5ef);overflow-wrap:anywhere}
+#home-operation-details .home-card-list li div{flex:1;min-width:0}
+#home-operation-details .home-card-list li div span,#home-operation-details .home-card-list li small{display:block}
+#home-operation-details .home-card-list b{font-size:13px;color:#184d88}
+#home-operation-details .home-card-list button,#home-operation-details .queue-actions button{font-size:12px;min-height:36px;padding:6px 8px}
+#home-operation-details .queue-panel{margin:0;padding:0;border:none}
+#home-operation-details .queue-panel .panel-heading{display:none}
+#home-operation-details .queue-row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;padding:8px 0}
+#home-operation-details .queue-estimate,#home-operation-details .queue-actions{grid-column:2;min-width:0}
+#home-operation-details .queue-actions{display:flex;flex-wrap:wrap;gap:4px}
+#home-operation-details .queue-vehicle{min-width:0;overflow-wrap:anywhere} #home-operation-details .queue-vehicle strong,#home-operation-details .queue-estimate strong{font-size:16px} #home-operation-details #queue-consultation-results>p{font-size:12px;line-height:1.4;margin:6px 0} #home-operation-details .queue-estimate{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px} #home-operation-details .queue-estimate small{flex-basis:100%}
+#home-operation-details .official-next-appointments{margin:0;padding:6px 0 0;border:0;border-top:1px solid var(--line,#dce5ef);border-radius:0}
+#home-operation-details .official-next-list strong{font-size:13px}
+#home-operation-details .official-next-list li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1199px){#home-operation-details{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(max-width:800px){#home-operation-details{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#home-operation-details .dashboard-kpi{padding:10px}#home-operation-details .official-next-list li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 <script id="queue-history-nav-incremental">
 document.querySelectorAll('aside nav [data-view="queue"], #mobile-menu [data-view="queue"]').forEach(button=>{
