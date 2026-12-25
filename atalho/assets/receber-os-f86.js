@@ -67,6 +67,47 @@ const css=document.createElement('style');css.textContent='#registration-panel{m
 function hideTools(){
  for(const s of ['#metrics','#agenda-tools','#finance-tabs','#finance-tools','#expense-tools','#cash-tools','#customer-tools','#contact-tools','#report-tools','#history-tools','#operation-summary','#overview-dashboard','.stage-filter','#search','#receive'])if(d(s))d(s).hidden=true;
 }
+function renderVehicleHistoryAccess(){
+ const slot=d('#vehicle-history-access-results');if(!slot||!allowed())return;
+ const rawQuery=String(d('#vehicle-history-search')?.value||'').trim(),plateQuery=plateValue(rawQuery),nameQuery=searchText(rawQuery);
+ const start=d('#vehicle-history-start')?.value||'',end=d('#vehicle-history-end')?.value||'';
+ const validDate=value=>!value||(/^\d{4}-\d{2}-\d{2}$/.test(value)&&value.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value);
+ if(!validDate(start)||!validDate(end)||start&&end&&start>end){slot.innerHTML='<p role="alert">Informe um período válido.</p>';return;}
+ const byKey=new Map(),unitId=String(unitConfig?.id||unitConfig?.unit_id||unitConfig?.unit_name||'');
+ const vehicleIdOf=item=>String(item?.vehicle_id||item?.vehicleId||'');
+ const contactIdOf=order=>String(order?.contact_id||'');
+ const keyFor=(unit,vehicleId,plate,contactId)=>JSON.stringify([unit,vehicleId?'id':'plate-contact',vehicleId||plate,contactId||null]);
+ const orderUnit=order=>String(order?.unit_id||order?.unitId||unitId);
+ for(const contact of demoContacts)for(const vehicle of vehicles(contact)){
+  const plate=plateValue(vehicle.plate);if(!plate)continue;
+  const vehicleId=vehicleIdOf(vehicle)||String(vehicle.id||''),contactId=String(contact.id||''),key=keyFor(unitId,vehicleId,plate,contactId);
+  byKey.set(key,{...vehicle,plate,vehicleId,unitId,contactId,contact,visits:[],registered:true});
+ }
+ for(const order of demoOrders){
+  const plate=plateValue(order.plate),ownerUnit=orderUnit(order);if(!plate||ownerUnit!==unitId)continue;
+  const vehicleId=vehicleIdOf(order),contactId=contactIdOf(order),key=keyFor(ownerUnit,vehicleId,plate,contactId);
+  let record=byKey.get(key);
+  if(!record){record={plate,model:order.model||'',vehicleId,unitId:ownerUnit,contactId,contact:demoContacts.find(c=>String(c.id)===contactId)||null,visits:[],registered:false};byKey.set(key,record);}
+  record.visits.push(order);
+ }
+ const rows=[...byKey.values()].filter(record=>!rawQuery||plateValue(record.plate).includes(plateQuery)||searchText(record.contact?.name||'').includes(nameQuery)||record.visits.some(order=>searchText(order.customer||'').includes(nameQuery)||searchText(order.model||'').includes(nameQuery))||searchText(record.model||'').includes(nameQuery));
+ const timestamp=value=>{if(typeof value!=='string'||!Number.isFinite(Date.parse(value)))return 'não registrada';try{return unitTimestamp(value)||'não registrada'}catch{return 'não registrada'}};
+ const localDay=value=>{if(typeof value!=='string'||!Number.isFinite(Date.parse(value)))return '';try{return unitDay(value)||''}catch{return ''}};
+ const image=record=>{const p=record.registered&&record.photo;if(!p||!['image/png','image/jpeg'].includes(p.mime)||typeof p.content!=='string'||p.content.length>350000||!/^[A-Za-z0-9+/=]+$/.test(p.content))return '<p>Foto cadastral: não registrada.</p>';return '<p>Foto cadastral do veículo (não comprova a condição na entrada):</p><img class="reg-photo" alt="Foto cadastral de '+esc(record.plate)+'" src="data:'+p.mime+';base64,'+esc(p.content)+'">';};
+ slot.innerHTML=rows.map(record=>{
+  const eligible=record.visits.filter(order=>{const day=localDay(order.created);return (!start&&!end)||Boolean(day&&(!start||day>=start)&&(!end||day<=end));}).sort((a,b)=>(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
+  const visitHtml=eligible.map(order=>{
+   const photos=Array.isArray(order.photos)?order.photos.filter(photo=>photo&&!photo.demo_stock&&!photo.ocr_fixture&&(!photo.order_id||photo.order_id===order.id)):[];
+   const entries=photos.filter(photo=>photo.kind==='entrada'),exits=photos.filter(photo=>photo.kind==='saida');
+   const incidents=Array.isArray(order.incidents)?order.incidents:[];
+   const dates=entries.map(photo=>timestamp(photo.captured_at||photo.received_at)).filter(value=>value!=='não registrada');
+   return '<article class="visit-item"><strong>'+esc(order.id||'OS não identificada')+' · '+esc(timestamp(order.created))+'</strong><p>Cliente da visita: '+esc(order.customer||'Não informado')+'</p><p>'+esc(order.service_name||'Serviço não identificado')+' · '+(Number.isFinite(order.amount)?money(order.amount):'Valor não registrado')+' · '+esc(labels[order.status]||order.status||'Etapa não registrada')+'</p><p>Entrada: '+esc(timestamp(order.created))+' · Entrega: '+esc(timestamp(order.delivered_at))+'</p><p>Fotos de entrada da visita vinculadas à OS: '+entries.length+' · Fotos de saída: '+exits.length+(dates.length?' · Registro da foto: '+esc(dates.join(', ')):'')+'</p>'+(!entries.length?'<p>Nenhuma foto de entrada registrada para esta OS.</p>':'')+(incidents.length?'<p>Ocorrências: '+incidents.map(i=>esc(i.description||'Não descrita')+' · '+(i.resolved?'resolvida':'pendente')).join('; ')+'</p>':'')+(order.notes?'<p>Observações: '+esc(order.notes)+'</p>':'')+'<button type="button" data-detail="'+esc(order.id)+'">Ver ordem e fotos</button></article>';
+  }).join('')||'<p>Nenhuma visita no período.</p>';
+  const missing=record.visits.length-eligible.length;
+  return '<article class="vehicle-history-access-card" data-history-plate="'+esc(record.plate)+'" data-history-contact="'+esc(record.contactId)+'"><h4>'+esc(record.plate)+' · '+esc(record.model||'Modelo não informado')+'</h4><p>Cliente vinculado: '+esc(record.contact?.name||'Não confirmado')+(record.contactId?' · ID '+esc(record.contactId):'')+'</p><p>'+esc(record.vehicleId?'ID do veículo: '+record.vehicleId+' · Unidade: '+record.unitId:'ID do veículo não registrado. Consulta limitada à placa e ao vínculo explícito do cliente na unidade; visitas sem vínculo permanecem separadas.')+'</p>'+image(record)+'<p>'+eligible.length+' de '+record.visits.length+' visita(s)'+(missing?' (outras fora do período ou sem data utilizável)':'')+'</p><div class="visit-timeline">'+visitHtml+'</div></article>';
+ }).join('')||'<p>Nenhum veículo corresponde aos filtros.</p>';
+}
+
 function registration(force=false){
  hideTools();d('#content').hidden=false;
  if(!allowed()){d('#content').textContent='Cadastro indisponível nesta sessão.';return;}
@@ -75,6 +116,9 @@ function registration(force=false){
  const people=demoContacts.filter(c=>c.active===true);
  const html='<section id="registration-panel" class="report-panel"><h2>Cadastro de cliente e veículo</h2><p>Somente dados fictícios. Uma placa por cadastro, sem criar atendimento ou ordem de serviço. O CPF não será coletado neste ambiente público.</p><form id="vehicle-registration-form"><fieldset><legend>Dados do cliente</legend><label>Cliente existente (opcional)<select name="contact_id"><option value="">Novo cliente</option>'+people.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' · '+esc(c.id)+'</option>').join('')+'</select></label><div class="reg-fields"><label>Nome<input name="name" maxlength="100" required></label><label>Telefone (opcional)<input name="phone" maxlength="30" type="tel"></label></div></fieldset><fieldset><legend>Dados do veículo</legend><div class="reg-fields"><label>Placa<input name="plate" maxlength="8" required placeholder="ABC1D23"></label><label>Modelo<input name="model" maxlength="100" required></label><label>Cor<input name="color" maxlength="50"></label><label>Foto fictícia (opcional)<input type="file" name="photo" accept="image/png,image/jpeg"><small>JPEG ou PNG, até 256 KB.</small></label></div></fieldset><button type="submit" class="primary">Salvar cadastro</button><p role="status" class="reg-note" id="registration-status"></p></form><p class="reg-note">Selecione o cliente por seu identificador para incluir outro veículo. Consulte os veículos e visitas na Aba 3.</p></section>';
  d('#content').innerHTML=html;
+ d('#content').insertAdjacentHTML('beforeend','<section id="vehicle-history-access" class="report-panel" aria-labelledby="vehicle-history-access-title"><h3 id="vehicle-history-access-title">Histórico de veículos</h3><p>Consulta somente leitura das visitas existentes, sem duplicar histórico de OS ou fila. Fotos de entrada permanecem vinculadas à OS; foto cadastral só aparece quando foi registrada como tal.</p><div class="reg-fields"><label>Placa ou cliente<input id="vehicle-history-search" type="search" placeholder="ABC1D23 ou nome"></label><label>De<input id="vehicle-history-start" type="date"></label><label>Até<input id="vehicle-history-end" type="date"></label></div><div id="vehicle-history-access-results"></div></section>');
+ for(const id of ['vehicle-history-search','vehicle-history-start','vehicle-history-end'])d('#'+id)?.addEventListener('input',renderVehicleHistoryAccess);
+ renderVehicleHistoryAccess();
  const f=d('#vehicle-registration-form');
  f.elements.contact_id.addEventListener('change',()=>{
   const c=people.find(x=>x.id===f.elements.contact_id.value);
