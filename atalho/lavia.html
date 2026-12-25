@@ -6462,6 +6462,7 @@ function renderHomeOperations(snapshot,draft){
  safe('services',format(group(o=>o.service,done).map(g=>'<li><div><b>'+esc(serviceName(g[0]))+'</b><small>'+g.length+' concluído(s)</small></div></li>').concat(done.length?[]:['<li>Nenhum serviço concluído neste período.</li>'])));
  let amounts=null;try{amounts={pix:0,cartao:0,dinheiro:0};for(let d=start;d<=today;d=shiftDay(d,1)){const c=demoCashSummary(d,unitClock.offset);for(const k of Object.keys(amounts)){if(!Number.isSafeInteger(c.received[k]))throw Error();amounts[k]+=c.received[k];if(!Number.isSafeInteger(amounts[k]))throw Error();}}}catch{amounts=null;}
  safe('received',amounts?format([['Pix',amounts.pix],['Cartão',amounts.cartao],['Dinheiro',amounts.dinheiro]].map(([n,v])=>'<li><span>'+n+'</span><b>'+esc(money(v))+'</b></li>').concat('<li><span>Entradas do período sem pagamento</span><b>'+esc(total===null||!Number.isSafeInteger(total)?'Indisponível':money(total))+'</b></li>')):unavailable);
+ if(typeof renderHomePayables==='function')renderHomePayables();
  const queue=queueCard.querySelector('.queue-panel'),form=queue?.querySelector('#queue-consultation-form');
  if(form){const details=document.createElement('details');details.id='home-queue-filters';const summary=document.createElement('summary');summary.textContent='Filtros e explicação da fila';details.append(summary);details.open=filtersWereOpen||Boolean(draft?.focus);form.before(details);const note=queue.querySelector('.overview-foot');if(note)details.append(note);const caveat=document.createElement('p');caveat.textContent='Tempo de espera não comprova atraso ou descumprimento de prazo. Entrada futura de exemplo não representa espera já ocorrida. Registros sem espera determinável não entram no mínimo escolhido; selecione Todas as esperas para conferir.';details.append(caveat);details.append(form);}
  restoreQueueConsultationDraft(draft);
@@ -7621,5 +7622,5 @@ document.querySelectorAll('aside nav [data-view="queue"], #mobile-menu [data-vie
  if(strong){strong.textContent='4. Histórico da fila';const info=strong.nextElementSibling;if(info)info.textContent='Consultar atendimentos que passaram pela espera';}
 });
 </script>
-<script src="assets/contas-pagar-aion-r1.js?v=20261225-payables-r1"></script>
+<script src="assets/contas-pagar-aion-r1.js?v=20261225-payables-dashboard-r2"></script>
 </body></html>
