@@ -188,9 +188,15 @@ function renderVehicleHistoryAccess(){
 
 function vehicleHistory(){
  hideTools();d('#content').hidden=false;
+ // Preserve the current consultation while reading; scope never crosses the session/unit.
+ const scope=JSON.stringify([sessionEpoch,unitConfig?.id||unitConfig?.unit_id||unitConfig?.unit_name||'',sqlMode()]);
+ const existing=d('#vehicle-history-access');
  if(!allowed()){d('#content').textContent='Histórico indisponível nesta sessão.';return;}
+ if(existing?.dataset.scope===scope&&!sqlMode())return;
  syncLocal();
- d('#content').innerHTML=''; d('#content').insertAdjacentHTML('beforeend','<section id="vehicle-history-access" class="report-panel" aria-labelledby="vehicle-history-access-title"><h3 tabindex="-1" id="vehicle-history-access-title">Consulta de clientes e veículos</h3><p>Pesquise o cadastro e os atendimentos, com fotos cadastrais e registros de cada visita. Consulta somente leitura.</p><div class="reg-fields"><label>Cliente, placa ou modelo<input id="vehicle-history-search" type="search" placeholder="Nome, ABC1D23 ou modelo"></label><label>Atendimentos de<input id="vehicle-history-start" type="date"></label><label>Atendimentos até<input id="vehicle-history-end" type="date"></label></div><div id="vehicle-history-access-results"></div></section>');
+ d('#content').innerHTML=''; d('#content').insertAdjacentHTML('beforeend','<section id="vehicle-history-access" class="report-panel" aria-labelledby="vehicle-history-access-title"><h3 tabindex="-1" id="vehicle-history-access-title">Consulta de clientes e veículos</h3><p>Pesquise o cadastro e os atendimentos, com fotos cadastrais e registros de cada visita. Consulta somente leitura. A ficha permanece aberta até você fechar ou mudar a busca.</p><div class="os-register-actions"><button type="button" id="vehicle-history-refresh-manual">Atualizar consulta</button></div><div class="reg-fields"><label>Cliente, placa ou modelo<input id="vehicle-history-search" type="search" placeholder="Nome, ABC1D23 ou modelo"></label><label>Atendimentos de<input id="vehicle-history-start" type="date"></label><label>Atendimentos até<input id="vehicle-history-end" type="date"></label></div><div id="vehicle-history-access-results"></div></section>');
+ d('#vehicle-history-access').dataset.scope=scope;
+ d('#vehicle-history-refresh-manual').addEventListener('click',async()=>{const panel=d('#vehicle-history-access');if(!allowed()||panel?.dataset.scope!==scope)return;if(sqlMode()){await navigateTo('vehicle-history');return;}syncLocal();renderVehicleHistoryAccess();});
  for(const id of ['vehicle-history-search','vehicle-history-start','vehicle-history-end'])d('#'+id)?.addEventListener('input',renderVehicleHistoryAccess);
  renderVehicleHistoryAccess();
 
