@@ -990,7 +990,7 @@ function render(){
  const today=unitToday();
  const day=orders.filter(o=>localDay(o.created)===today);
  const active=orders.filter(o=>o.status!=='entregue');
- const metrics=[['Recebidos hoje',day.length],['Em operação',active.length],['Recebido hoje',money(orders.filter(o=>o.paid_at&&localDay(o.paid_at)===today).reduce((n,o)=>n+o.amount,0))],['A receber · total',money(orders.filter(o=>!o.payment).reduce((n,o)=>n+o.amount,0))]];
+ const metrics=[['Veículos recebidos hoje',day.length],['Veículos em atendimento',active.length],['Recebido hoje',money(orders.filter(o=>o.paid_at&&localDay(o.paid_at)===today).reduce((n,o)=>n+o.amount,0))],['A receber · total',money(orders.filter(o=>!o.payment).reduce((n,o)=>n+o.amount,0))]];
  $('#metrics').innerHTML=metrics.map(([label,value])=>`<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join('');
  $('#agenda-tools').hidden=view!=='agenda';
  $('#finance-tabs').hidden=view!=='finance';
@@ -1008,7 +1008,7 @@ function render(){
  $('#overview-dashboard').hidden=view!=='operation';
  $('.stage-filter').hidden=['finance','settings','customers','reports','agenda'].includes(view);
  $('#search').hidden=['finance','settings','reports'].includes(view);
- $('#metrics').hidden=['settings','reports'].includes(view);
+ $('#metrics').hidden=['settings','reports','history'].includes(view);
  if(view==='queue'){view='home';render();return;}
  if(view==='queue-history'){for(const selector of ['#metrics','.stage-filter','#search','#receive','#calendar-notice'])$(selector).hidden=true;renderQueueHistory();return;}
  if(view==='additional'){for(const selector of ['#metrics','.stage-filter','#search','#receive','#calendar-notice'])$(selector).hidden=true;$('#content').innerHTML=LaviaAdditionalServices.html(additionalState)+simulatedOfferLinkHtml();return;}
@@ -6395,19 +6395,19 @@ function queuePanelHtml(){
 }
 function captureQueueConsultationDraft(){
  const form=$('#queue-consultation-form');
- if(!['queue','home'].includes(view)||!form?.isConnected||queueConsultation.epoch!==sessionEpoch||form.dataset.generation!==String(queueConsultationGeneration))return null;
+ if(!['queue','home','operation'].includes(view)||!form?.isConnected||queueConsultation.epoch!==sessionEpoch||form.dataset.generation!==String(queueConsultationGeneration))return null;
  const active=document.activeElement,focus=active===form.elements.query?'query':active===form.elements.filter?'filter':active===form.elements.minimum?'minimum':active?.id==='clear-queue-consultation'?'clear':active===form.querySelector('button[type="submit"]')?'submit':null;
  return {epoch:sessionEpoch,query:form.elements.query.value,filter:form.elements.filter.value,minimum:form.elements.minimum.value,focus,start:focus==='query'?active.selectionStart:null,end:focus==='query'?active.selectionEnd:null};
 }
 function restoreQueueConsultationDraft(draft){
  const form=$('#queue-consultation-form');
- if(!draft||draft.epoch!==sessionEpoch||!['queue','home'].includes(view)||!form?.isConnected)return;
+ if(!draft||draft.epoch!==sessionEpoch||!['queue','home','operation'].includes(view)||!form?.isConnected)return;
  form.elements.query.value=draft.query;form.elements.filter.value=draft.filter;form.elements.minimum.value=draft.minimum;
  const target=draft.focus==='query'?form.elements.query:draft.focus==='filter'?form.elements.filter:draft.focus==='minimum'?form.elements.minimum:draft.focus==='clear'?$('#clear-queue-consultation'):draft.focus==='submit'?form.querySelector('button[type="submit"]'):null;
  if(target){target.focus({preventScroll:true});if(draft.focus==='query'&&Number.isInteger(draft.start)&&Number.isInteger(draft.end))target.setSelectionRange(draft.start,draft.end);}
 }
 function applyQueueConsultation(form,clear=false){
- if(!['queue','home'].includes(view)||$('#login').open||!form?.isConnected||form!==$('#queue-consultation-form'))return;
+ if(!['queue','home','operation'].includes(view)||$('#login').open||!form?.isConnected||form!==$('#queue-consultation-form'))return;
  const state=queueConsultationState();
  state.query=clear?'':form.elements.query.value.trim().slice(0,100);
  state.filter=clear?'all':['all','priority','unplaced'].includes(form.elements.filter.value)?form.elements.filter.value:'all';
@@ -6448,10 +6448,9 @@ document.addEventListener('click',event=>{if(!event.target.closest('#clear-queue
 function renderHomeOperations(snapshot,draft){
  const hub=document.querySelector('#dashboard-home-hub'),grid=hub?.querySelector('.dashboard-kpi-grid');if(!grid)return;
  grid.id='home-operation-details';
- const filtersWereOpen=grid.querySelector('#home-queue-filters')?.open===true;
  const cards=key=>grid.querySelector('[data-dashboard-kpi="'+key+'"]');
  let queueCard=grid.querySelector('#home-queue-card');
- if(!queueCard){queueCard=document.createElement('article');queueCard.id='home-queue-card';queueCard.className='dashboard-kpi';queueCard.innerHTML='<span>Fila atual de atendimento</span><strong id="home-queue-title">Indisponível</strong><small>Agora · ordem e prioridades</small><div class="home-kpi-details"></div>';cards('agenda').after(queueCard);}
+ if(!queueCard){queueCard=document.createElement('article');queueCard.id='home-queue-card';queueCard.className='dashboard-kpi';queueCard.innerHTML='<span>Fila atual de atendimento</span><strong id="home-queue-title">Indisponível</strong><small>Agora · ordem de atendimento</small><div class="home-kpi-details"></div>';cards('agenda').after(queueCard);}
  const put=(key,markup)=>{const card=cards(key);if(!card)return;let part=card.querySelector('.home-kpi-details');if(!part){part=document.createElement('div');part.className='home-kpi-details';card.append(part);}part.innerHTML=markup;};
  const format=items=>'<ul class="home-card-list">'+items.join('')+'</ul>';
  const unavailable='<p role="status">Informação indisponível nesta sessão.</p>';
@@ -6465,30 +6464,37 @@ function renderHomeOperations(snapshot,draft){
  const total=pending.every(o=>Number.isSafeInteger(o.amount)&&o.amount>=0)?pending.reduce((sum,o)=>sum+o.amount,0):null;
  const row=o=>'<li><div><b>'+esc(o.plate||'—')+'</b><span>'+esc(o.customer||'Cliente presencial')+' · '+esc(o.model||'Veículo')+'</span><small>'+esc(serviceName(o))+' · '+esc(labels[o.status]||o.status)+(o.status==='pronto'?' · '+(o.payment?'Pago':'Pagamento pendente'):'')+'</small></div><button type="button" data-detail="'+esc(o.id)+'">Abrir OS</button></li>';
  const rows=(items,empty)=>format(items.map(row).concat(items.length?[]:['<li>'+empty+'</li>']));
+ const summaryRow=(o,prefix='')=>'<li><div><b>'+esc(prefix+(o.customer||'Cliente presencial'))+'</b><span>'+esc(o.model||'Veículo')+'</span><small>'+esc(labels[o.status]||o.status)+(o.status==='aguardando'&&queuePriorityValue(o.queue_priority)?' · Prioridade registrada':'')+(o.status==='pronto'?' · '+(o.payment?'Pago':'Pagamento pendente'):'')+'</small></div></li>';
+ const summaryRows=(items,empty)=>format(items.map(o=>summaryRow(o)).concat(items.length?[]:['<li>'+empty+'</li>']));
  const safe=(key,markup)=>put(key,cards(key)?.querySelector(':scope > strong')?.textContent==='Indisponível'?unavailable:markup);
  queueCard.querySelector('strong').textContent=String(waiting.length);
- queueCard.querySelector('.home-kpi-details').innerHTML=(queuePanelHtml()||'<p role="status">Nenhum veículo aguardando atendimento.</p>');
- safe('active',rows(working,'Nenhum veículo nesta etapa.'));
+ queueCard.querySelector('.home-kpi-details').innerHTML='<div id="home-queue-summary">'+format(waiting.map((o,i)=>summaryRow(o,(i+1)+'. ')).concat(waiting.length?[]:['<li>Nenhum veículo aguardando atendimento.</li>']))+'</div><button type="button" class="official-kpi-detail" data-view="operation">Abrir Pátio</button>';
+ safe('active',summaryRows(working,'Nenhum veículo nesta etapa.'));
  const boxes=Array.isArray(fb)&&Number.isInteger(unitConfig?.bay_count)?Array.from({length:unitConfig.bay_count},(_,i)=>i+1):null;
- safe('bays',boxes?format(boxes.map(b=>{const o=active.find(o=>o.bay===b);return '<li><div><b>Box '+b+' · '+(o?'Ocupado':'Livre')+'</b>'+(o?'<span>'+esc(o.plate||'—')+' · '+esc(o.customer||'Cliente presencial')+'</span><small>'+esc(serviceName(o))+'</small>':'')+'</div></li>';})):unavailable);
- safe('ready',rows(ready,'Nenhum veículo pronto.'));
+ const occupied=boxes?boxes.filter(b=>active.some(o=>o.bay===b)).length:null;
+ safe('bays',boxes?format(['<li><span>Ocupados</span><b>'+occupied+'</b></li>','<li><span>Livres</span><b>'+fb.length+'</b></li>'].concat(occupied+fb.length<boxes.length?['<li><span>A conferir no Pátio</span><b>'+(boxes.length-occupied-fb.length)+'</b></li>']:[])):unavailable);
+ safe('ready',summaryRows(ready,'Nenhum veículo pronto.'));
  safe('completed',rows(done,'Nenhum atendimento concluído neste período.'));
  const group=(key,items)=>{const map=new Map();for(const o of items){const k=key(o);if(!map.has(k))map.set(k,[]);map.get(k).push(o);}return [...map.values()];};
  safe('customers',format(group(o=>o.contact_id,done).map(g=>'<li><div><b>'+esc(g[0].customer||'Cliente presencial')+'</b><small>'+g.length+' atendimento(s)</small></div></li>').concat(done.length?[]:['<li>Nenhum cliente atendido neste período.</li>'])));
- safe('services',format(group(o=>o.service,done).map(g=>'<li><div><b>'+esc(serviceName(g[0]))+'</b><small>'+g.length+' concluído(s)</small></div></li>').concat(done.length?[]:['<li>Nenhum serviço concluído neste período.</li>'])));
+ const serviceBreakdown=format(group(o=>o.service,done).map(g=>'<li><div><b>'+esc(serviceName(g[0]))+'</b><small>'+g.length+' concluído(s)</small></div></li>').concat(done.length?[]:['<li>Nenhum serviço concluído neste período.</li>']));
+ const completedCard=cards('completed'),servicesCard=cards('services');
+ const completedCount=completedCard?.querySelector(':scope > strong')?.textContent,servicesCount=servicesCard?.querySelector(':scope > strong')?.textContent;
+ const sameCount=/^\d+$/.test(completedCount||'')&&completedCount===servicesCount;
+ if(completedCard)completedCard.hidden=sameCount;
+ safe('services',serviceBreakdown+(sameCount?'<details class="home-completed-details"><summary>Veículos concluídos ('+esc(completedCount)+')</summary>'+rows(done,'Nenhum atendimento concluído neste período.')+'</details>':''));
+
  let amounts=null;try{amounts={pix:0,cartao:0,dinheiro:0};for(let d=start;d<=today;d=shiftDay(d,1)){const c=demoCashSummary(d,unitClock.offset);for(const k of Object.keys(amounts)){if(!Number.isSafeInteger(c.received[k]))throw Error();amounts[k]+=c.received[k];if(!Number.isSafeInteger(amounts[k]))throw Error();}}}catch{amounts=null;}
  safe('received',amounts?format([['Pix',amounts.pix],['Cartão',amounts.cartao],['Dinheiro',amounts.dinheiro]].map(([n,v])=>'<li><span>'+n+'</span><b>'+esc(money(v))+'</b></li>').concat('<li><span>Entradas do período sem pagamento</span><b>'+esc(total===null||!Number.isSafeInteger(total)?'Indisponível':money(total))+'</b></li>')):unavailable);
  if(typeof renderHomePayables==='function')renderHomePayables();
- const queue=queueCard.querySelector('.queue-panel'),form=queue?.querySelector('#queue-consultation-form');
- if(form){const details=document.createElement('details');details.id='home-queue-filters';const summary=document.createElement('summary');summary.textContent='Filtros e explicação da fila';details.append(summary);details.open=filtersWereOpen||Boolean(draft?.focus);form.before(details);const note=queue.querySelector('.overview-foot');if(note)details.append(note);const caveat=document.createElement('p');caveat.textContent='Tempo de espera não comprova atraso ou descumprimento de prazo. Entrada futura de exemplo não representa espera já ocorrida. Registros sem espera determinável não entram no mínimo escolhido; selecione Todas as esperas para conferir.';details.append(caveat);details.append(form);}
- restoreQueueConsultationDraft(draft);
+
 }
 function renderQueueView(){
  const draft=captureQueueConsultationDraft();
  $('#content').innerHTML=`<section aria-labelledby="queue-view-heading"><h2 id="queue-view-heading" tabindex="-1">Fila de atendimento</h2><p>Consulta dos veículos aguardando na demonstração. Abrir uma OS não inicia o serviço automaticamente.</p><button type="button" data-view="operation">Voltar à Visão geral</button>${queuePanelHtml()||'<p class="empty" role="status">Nenhum veículo aguardando atendimento. Os veículos em serviço continuam na Visão geral.</p>'}</section>`;
  restoreQueueConsultationDraft(draft);
 }
-function queueOverviewShortcutHtml(){return '<section class="overview-panel"><h2>Fila de atendimento</h2><p>A fila operacional permanece no Início.</p><button type="button" data-view="home">Abrir fila atual no Início</button></section>';}
+function queueOverviewShortcutHtml(){return queuePanelHtml()||'<section class="overview-panel"><h2>Fila de atendimento</h2><p>Nenhum veículo aguardando.</p></section>';}
 function queueDetailHtml(order){if(order.status!=='aguardando')return '';const position=waitingOrders().findIndex(item=>item.id===order.id)+1;return `<section class="queue-detail"><p><strong>${position}º na fila</strong> · ${queueWaitLabel(order)}${queuePriorityValue(order.queue_priority)?' · Prioridade registrada':''}</p>${queuePriorityValue(order.queue_priority)?`<p>Motivo: ${esc(order.queue_reason)}</p>`:''}<button data-queue-priority="${/* ORDER_ID_ESCAPE_START */esc(order.id)/* ORDER_ID_ESCAPE_END */}">${queuePriorityValue(order.queue_priority)?'Retirar prioridade':'Definir prioridade'}</button></section>`;}
 // QUEUE_PRIORITY_OWNER_START
 let queuePriorityOwner=null;
@@ -7018,7 +7024,7 @@ async function navigateTo(destination,{focusTarget=null,bookingConfirmation=null
  if(view==='reports'&&destination!=='reports')resetReportServiceFilter();
  if(view==='operation'&&destination!=='operation')resetOperationResponsibleFilter();
  if(view==='agenda'&&destination!=='agenda')resetAgendaBoxFilter();
- if(['queue','home'].includes(view)&&destination!=='home')resetQueueConsultation();
+ if(['queue','home','operation'].includes(view)&&destination!==view)resetQueueConsultation();
  if(typeof clearSimulatedOfferLink==='function')clearSimulatedOfferLink();
  if(view==='additional')additionalState=LaviaAdditionalServices.initial();
  /* CONSULTATION_AVAILABILITY_NAV_BEGIN_START */if(consultationAvailability&&!beginConsultationAvailability(consultationAvailability))return false;if(view==='agenda'&&destination!=='agenda')agendaConsultationChoice=null;/* CONSULTATION_AVAILABILITY_NAV_BEGIN_END */
@@ -7073,6 +7079,7 @@ function operationBoxesHtml(){
 }
 // BOX_PROJECTION_END
 function renderOperationSummary(){
+ const queueDraft=captureQueueConsultationDraft();
  const releaseFocus=document.activeElement?.id,releaseOrderFocus=document.activeElement?.dataset?.releaseOrder;
  const active=orders.filter(order=>order.status!=='entregue');
  const waiting=waitingOrders();
@@ -7081,6 +7088,7 @@ function renderOperationSummary(){
  const ready=active.filter(order=>order.status==='pronto');
  $('#operation-summary').innerHTML=unitSetupEntryHtml('overview')+`<!-- BOX_PROJECTION_RENDER_START -->${operationBoxesHtml()}<!-- BOX_PROJECTION_RENDER_END --><section class="reservation-review-entry"><h3>Reservas sem desfecho</h3><p>Consulte os intervalos encerrados de todos os dias e confira a situação na agenda.</p><button type="button" id="open-reservation-review-overview">Verificar reservas sem desfecho</button></section><section class="reservation-review-entry"><h3>Assistente de consulta</h3><p>Consulta somente leitura dos dados DEMO: pátio atual, motivos de atenção, recebimentos manuais de hoje e retornos de 30–59 dias, 60+ dias ou pelo menos 30 dias.</p><button type="button" id="open-owner-consultation">Pergunte ao assistente</button></section><!-- CUSTODY_QUERY_ENTRY_START -->${custodyQueryEntryHtml()}<!-- CUSTODY_QUERY_ENTRY_END --><!-- GLOBAL_INCIDENT_ENTRY_START -->${globalIncidentEntryHtml()}<!-- GLOBAL_REWORKS_ENTRY_START -->${globalReworkEntryHtml()}<!-- GLOBAL_REWORKS_ENTRY_END --><!-- GLOBAL_PHOTO_QUERY_ENTRY_START -->${globalPhotoEntryHtml()}<!-- GLOBAL_PHOTO_QUERY_ENTRY_END --><!-- GLOBAL_INSPECTION_QUERY_ENTRY_START -->${globalInspectionEntryHtml()}<!-- GLOBAL_INSPECTION_QUERY_ENTRY_END --><!-- GLOBAL_INCIDENT_ENTRY_END -->${queueOverviewShortcutHtml()}${releaseDeskHtml()}<div class="operation-actions"><div><span class="eyebrow">PRÓXIMO DA FILA</span>${waiting.length?`<strong>${esc(waiting[0].plate)} <small>· ${waiting.length} aguardando</small></strong><button data-detail="${/* ORDER_ID_ESCAPE_START */esc(waiting[0].id)/* ORDER_ID_ESCAPE_END */}">Abrir para iniciar</button>`:'<p>Nenhum veículo aguardando.</p>'}</div><div><span class="eyebrow">PRONTOS PARA RETIRADA</span><strong>${ready.length} veículo(s)</strong><button data-operation-stage="pronto">Ver prontos</button></div></div>${overdue.length||incidentOrders.length?`<div class="attention-panel"><h3>Precisam de atenção</h3>${overdue.map(order=>`<button data-detail="${/* ORDER_ID_ESCAPE_START */esc(order.id)/* ORDER_ID_ESCAPE_END */}"><strong>${esc(order.plate)}</strong><span>Passou da duração estimada de ${order.duration} min</span></button>`).join('')}${incidentOrders.map(order=>`<button data-detail="${/* ORDER_ID_ESCAPE_START */esc(order.id)/* ORDER_ID_ESCAPE_END */}"><strong>${esc(order.plate)}</strong><span>Ocorrência aguardando resolução</span></button>`).join('')}</div>`:''}`;
  restoreReleaseDeskFocus(releaseFocus,releaseOrderFocus);
+ restoreQueueConsultationDraft(queueDraft);
 }
 document.addEventListener('input',event=>{if(event.target.closest('#config-form')){configDirty=true;navigationRequest++;supersedeConfigReads();}});
 document.addEventListener('change',event=>{if(event.target.closest('#config-form')){configDirty=true;navigationRequest++;supersedeConfigReads();}});
@@ -7585,7 +7593,7 @@ render=function(){
  document.body.classList.remove('test-suite-active');return renderWithoutTestSuite();
 };
 </script>
-<script src="assets/carwash-official-flow-integrations-f86.js?v=20261225-agenda-completa-r1"></script><script src="assets/receber-os-f86.js?v=20261225-historico-aba-c0353131"></script>
+<script src="assets/carwash-official-flow-integrations-f86.js?v=20261226-inicio-resumo-r1"></script><script src="assets/receber-os-f86.js?v=20261226-consulta-clientes-r1"></script>
 <style id="patio-list-approval-9a-20261225">
 .patio-list{display:grid;gap:0;border:1px solid #cfe0ef;border-radius:12px;overflow:hidden;background:#fff}
 .patio-list-head,.patio-row{display:grid;grid-template-columns:90px minmax(90px,1fr) minmax(130px,1.15fr) minmax(130px,1fr) minmax(110px,1fr) 78px minmax(135px,1fr) minmax(175px,1.2fr);gap:10px;align-items:center;padding:12px 14px}
@@ -7599,7 +7607,7 @@ render=function(){
   const summary=document.getElementById('operation-summary');
   if(!summary||summary.querySelector(':scope > .patio-tabs'))return;
   const tabs=document.createElement('nav');tabs.className='patio-tabs';tabs.setAttribute('aria-label','Áreas do pátio');tabs.innerHTML='<a href="#patio-operation-list">Operação</a><a href="#release-desk-title">Retirada</a><a href="#dashboard-patio-consultations">Consultas</a>';
-  const pending=document.createElement('section');pending.className='patio-unreceived';pending.setAttribute('aria-labelledby','patio-unreceived-title');pending.innerHTML='<h3 id="patio-unreceived-title">Agendamentos ainda não recebidos</h3><p>Chegada: usar a Aba 3 oficial. Reserva e previsão não significam chegada.</p><p><button type="button" data-view="agenda">Abrir Agenda para conferir</button></p>';
+  const pending=document.createElement('section');pending.className='patio-unreceived';pending.setAttribute('aria-labelledby','patio-unreceived-title');pending.innerHTML='<h3 id="patio-unreceived-title">Agendamentos ainda não recebidos</h3><p>Chegada: registrar entrada pelo Pátio. Reserva e previsão não significam chegada.</p><p><button type="button" data-view="agenda">Abrir Agenda para conferir</button></p>';
   summary.prepend(pending);summary.prepend(tabs);
  };
  const observer=new MutationObserver(addPatioSummary);
@@ -7645,4 +7653,5 @@ document.querySelectorAll('aside nav [data-view="queue"], #mobile-menu [data-vie
 <script src="assets/lot3-history-progressive-fe7.js?v=3417b0d3"></script>
 <script src="assets/lot1-topo-demo-fe7.js?v=20261225-topo-r1"></script>
 <script src="assets/lot2-inicio-cta-fe7.js?v=20261225-cta-r1"></script>
+<script src="assets/carwash-patio-airport-r1.js?v=20261226-patio-r2"></script>
 </body></html>

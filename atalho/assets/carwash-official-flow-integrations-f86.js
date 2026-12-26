@@ -56,7 +56,7 @@ function sectionHtml(p,rows){
  const inner=rows===null?'<p role="status">Agendamentos indisponíveis nesta demonstração.</p>':total?'<ol class="official-next-list">'+rows.slice(from,to).map(item=>bookingLine(item,p)).join('')+'</ol><p class="official-agenda-range" role="status" aria-live="polite">Exibindo '+(from+1)+'–'+to+' de '+total+' agendamento(s)</p>'+(pages>1?'<div class="official-agenda-pages" role="group" aria-label="Páginas dos agendamentos"><button type="button" data-official-agenda-page="prev" '+(agendaPage===0?'disabled':'')+'>Anterior</button><span>Página '+(agendaPage+1)+' de '+pages+'</span><button type="button" data-official-agenda-page="next" '+(agendaPage===pages-1?'disabled':'')+'>Próxima</button></div>':''):'<p role="status">Nenhum agendamento neste período.</p>';
  return '<div class="official-next-heading"><h3 id="official-next-title">Agendamentos do período</h3>'+(total?'<button type="button" data-official-open-agenda>Ver agenda</button>':'')+'</div>'+inner;
 }
-const mapping={agenda:'agenda',active:'operation',bays:'operation',ready:'operation',received:'finance',completed:'history',customers:'receive',services:'history'};
+const mapping={agenda:'agenda',active:'operation',bays:'operation',ready:'operation',received:'finance',completed:'history',customers:'vehicle-history',services:'history'};
 const title={agenda:'Agendamentos',active:'Em lavagem, acabamento e qualidade',bays:'Boxes livres agora',ready:'Prontos para retirada',received:'Recebimentos',completed:'Atendimentos concluídos',customers:'Clientes distintos atendidos',services:'Limpezas concluídas',upcoming:'Próximos agendamentos'};
 let currentDetails=null;
 function clearDetails(){currentDetails=null;doc.querySelector('#dashboard-linked-details')?.remove();}
@@ -76,8 +76,12 @@ function enhanceHome(){
  if(section.innerHTML!==html)section.innerHTML=html;
  anchor.querySelectorAll('[data-dashboard-kpi]').forEach(card=>{
    const key=card.dataset.dashboardKpi;if(!mapping[key])return;
-   let b=card.querySelector('[data-official-kpi-detail]');
+   let b=card.querySelector('[data-official-kpi-detail],[data-home-summary-link]');
    if(!b){b=doc.createElement('button');b.type='button';b.textContent='Ver detalhes';b.dataset.officialKpiDetail=key;b.className='official-kpi-detail';b.setAttribute('aria-label','Ver detalhes: '+title[key]);card.appendChild(b);}
+   if(['active','bays','ready','customers'].includes(key)){
+     delete b.dataset.officialKpiDetail;b.dataset.homeSummaryLink=key;b.dataset.view=mapping[key];
+     const label=key==='customers'?'Consultar clientes':'Abrir Pátio';b.textContent=label;b.setAttribute('aria-label',label+': '+title[key]);
+   }
    b.disabled=!ready()||card.querySelector('strong')?.textContent==='Indisponível'; if(key==='agenda'){card.querySelector(':scope > small').textContent='No período selecionado · dados fictícios';b.hidden=Boolean(rows?.length);b.textContent='Ver agenda';}
  });
 }
