@@ -54,7 +54,7 @@
     if (!originalTools) {
       toolsNode = tools; originalTools = [...tools.children];
       const dates = tools.querySelector('.agenda-date-controls');
-      const create = tools.querySelector('[data-new-booking]');
+      const create = tools.querySelector('[data-agenda-cadastro-note]');
       if (!dates || !create) { originalTools = null; toolsNode = null; return; }
       const extra = node(doc, 'details', 'agenda-day-extra'); extra.id = 'agenda-day-extra';
       extra.append(node(doc, 'summary', '', 'Mais filtros e opções'));
