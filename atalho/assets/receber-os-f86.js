@@ -2,7 +2,16 @@
    Reusa contatos, bloqueio, revisao e armazenamento oficial. Sem estado paralelo. */
 (function(){
 'use strict';
-const allowed=()=>sessionAuthenticated&&!persistentAgendaMode&&!document.querySelector('#login').open;
+const sqlMode=()=>new URLSearchParams(location.search).get('modo')==='sql';
+const sqlVerified=()=>sqlMode()&&globalThis.CarWashSqlOperational?.enabled===true;
+const allowed=()=>sessionAuthenticated&&!persistentAgendaMode&&!document.querySelector('#login').open&&(!sqlMode()||sqlVerified());
+const capability=name=>!sqlMode()||sqlVerified()&&globalThis.CarWashSqlOperational?.capabilities?.[name]===true;
+const sourceContacts=()=>sqlMode()?contacts:demoContacts;
+const sourceOrders=()=>sqlMode()?orders:demoOrders;
+const sourceConfig=()=>sqlMode()?unitConfig:demoConfig;
+const syncLocal=()=>{if(!sqlMode())demoSync();};
+const isActiveOrder=o=>!['entregue','cancelada','cancelado'].includes(o.status);
+const isVehicleActive=v=>v?.active!==false;
 const d=s=>document.querySelector(s);
 const plateValue=v=>String(v||'').trim().toUpperCase().replace(/[ -]/g,'');
 const plateValid=v=>/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(v);
@@ -25,14 +34,44 @@ async function packPhoto(file){
 }
 const originalApi=apiUnlocked;
 apiUnlocked=async function(path,data,options={}){
+ // SQL operational mode must be dispatched by the authenticated same-origin api()
+ // adapter before reaching this local-only implementation. No DEMO fallback.
+ if(sqlMode())throw Error('O modo SQL não usa a API local de demonstração.');
  if(path==='/api/vehicle-registration'){
   const epoch=sessionEpoch,requireCurrent=()=>{if(!allowed()||epoch!==sessionEpoch||typeof options.isCurrent==='function'&&!options.isCurrent())throw Error('Sessão DEMO indisponível.');};
   requireCurrent();if(!options.demoWriteToken||!data)throw Error('Gravação segura indisponível.');
+  const action=data.action||'create';
+  if(!['create','edit','archive'].includes(action))throw Error('Ação de cadastro inválida.');
   const plate=plateValue(data.plate);if(!plateValid(plate))throw Error('Confirme a placa (ABC1D23 ou ABC1234).');
-  const model=demoCashText(data.model,'Modelo',100),color=demoCashText(data.color,'Cor',50,false),photo=await checkedPhoto(data.photo);
+  const model=action==='archive'?'':demoCashText(data.model,'Modelo',100),color=action==='archive'?'':demoCashText(data.color,'Cor',50,false);
+  const photo=data.photo===undefined?undefined:await checkedPhoto(data.photo);
+  const reason=action==='archive'?demoCashText(data.reason,'Motivo do arquivamento',500):'';
   requireCurrent();demoSync();
   const next=structuredClone(demoContacts),now=new Date().toISOString();
-  if(next.some(c=>vehicles(c).some(v=>v.plate===plate)))throw Error('Esta placa já tem cadastro. Consulte a ficha existente.');
+  const owner=next.find(c=>c.id===data.contact_id);
+  const existing=owner&&vehicles(owner).find(v=>plateValue(v.plate)===plate);
+  if(action!=='create'){
+   if(!owner||owner.active!==true||owner.revision!==data.expected_revision||!existing||existing.active===false)throw Error('Cadastro mudou, está arquivado ou não existe. Atualize a ficha.');
+   if(action==='archive'){
+    if(demoOrders.some(o=>plateValue(o.plate)===plate&&isActiveOrder(o)))throw Error('Este veículo ainda possui uma OS aberta. Conclua ou cancele o atendimento antes de arquivar.');
+    existing.active=false;existing.archived_at=now;existing.archive_reason=reason;
+    owner.events.push({at:now,action:'Veículo arquivado: '+plate+' · '+reason});
+   }else{
+    Object.assign(owner,demoContactData({name:data.name,phone:data.phone,notes:owner.notes}));
+    Object.assign(existing,{model,color,updated:now});
+    if(photo&&existing.photo){
+     const prior=Array.isArray(existing.photo_history)?existing.photo_history:[];
+     if(prior.length>=3)throw Error('Limite de versões fotográficas da DEMO alcançado; preserve as fotos anteriores.');
+     existing.photo_history=[...prior,{...existing.photo,replaced_at:now}];
+    }
+    if(photo)existing.photo=photo;
+    owner.events.push({at:now,action:'Cadastro atualizado: '+plate+' · visitas anteriores preservadas'});
+   }
+   owner.revision++;owner.updated=now;existing.updated=now;
+   requireCurrent();demoCommit({contacts:next},options.demoWriteToken);
+   return {contact_id:owner.id,plate,vehicle_id:existing.id||existing.vehicle_id||'',revision:owner.revision};
+  }
+  if(next.some(c=>vehicles(c).some(v=>plateValue(v.plate)===plate)))throw Error('Esta placa já tem cadastro, inclusive arquivado. Consulte a ficha existente.');
   let contact;
   if(data.contact_id){
    contact=next.find(c=>c.id===data.contact_id&&c.active===true);
@@ -42,19 +81,14 @@ apiUnlocked=async function(path,data,options={}){
    if(!/^[a-zA-Z0-9_-]{8,80}$/.test(id)||next.some(c=>c.id===id))throw Error('Identificador duplicado ou inválido.');
    contact={...clean,id,active:true,revision:0,created:now,updated:now,events:[{at:now,action:'Contato criado'}],request_hash:JSON.stringify(clean),vehicles:[]};next.push(contact);
   }
-  if(demoOrders.some(o=>o.plate===plate&&o.contact_id&&o.contact_id!==contact.id))throw Error('Placa possui visitas vinculadas a outro cliente. Revise o histórico antes de qualquer associação.');
+  if(demoOrders.some(o=>plateValue(o.plate)===plate&&o.contact_id&&o.contact_id!==contact.id))throw Error('Placa possui visitas vinculadas a outro cliente. Revise o histórico antes de qualquer associação.');
   if(vehicles(contact).length>=20)throw Error('Limite de 20 veículos por ficha DEMO.');
-  contact.vehicles=[...vehicles(contact),{plate,model,color,photo,created:now}];
+  const vehicle_id=requestKey();
+  contact.vehicles=[...vehicles(contact),{id:vehicle_id,plate,model,color,photo:photo||null,active:true,created:now,updated:now}];
   if(data.contact_id)contact.revision++;
   contact.updated=now;contact.events.push({at:now,action:'Veículo cadastrado: '+plate});
   requireCurrent();demoCommit({contacts:next},options.demoWriteToken);
-  return {contact_id:contact.id,plate};
- }
- if(path==='/api/orders'&&data&&!persistentAgendaMode){
-  if(!allowed())throw Error('Sessão DEMO indisponível.');
-  demoSync();
-  const retry=data.request_id&&demoOrderRequests.some(r=>r.id===data.request_id);
-  if(!retry&&demoOrders.filter(o=>o.status==='aguardando').length>=2)throw Error('As duas vagas de espera estão ocupadas. Promova um veículo antes de receber outro.');
+  return {contact_id:contact.id,plate,vehicle_id,revision:contact.revision};
  }
  return originalApi(path,data,options);
 };
@@ -81,16 +115,17 @@ function renderVehicleHistoryAccess(){
  const contactIdOf=order=>String(order?.contact_id||'');
  const keyFor=(unit,vehicleId,plate,contactId)=>JSON.stringify([unit,vehicleId?'id':'plate-contact',vehicleId||plate,contactId||null]);
  const orderUnit=order=>String(order?.unit_id||order?.unitId||unitId);
- for(const contact of demoContacts)for(const vehicle of vehicles(contact)){
+ for(const contact of sourceContacts())for(const vehicle of vehicles(contact)){
   const plate=plateValue(vehicle.plate);if(!plate)continue;
   const vehicleId=vehicleIdOf(vehicle)||String(vehicle.id||''),contactId=String(contact.id||''),key=keyFor(unitId,vehicleId,plate,contactId);
   byKey.set(key,{...vehicle,plate,vehicleId,unitId,contactId,contact,visits:[],registered:true});
  }
- for(const order of demoOrders){
+ for(const order of sourceOrders()){
   const plate=plateValue(order.plate),ownerUnit=orderUnit(order);if(!plate||ownerUnit!==unitId)continue;
   const vehicleId=vehicleIdOf(order),contactId=contactIdOf(order),key=keyFor(ownerUnit,vehicleId,plate,contactId);
-  let record=byKey.get(key);
-  if(!record){record={plate,model:order.model||'',vehicleId,unitId:ownerUnit,contactId,contact:demoContacts.find(c=>String(c.id)===contactId)||null,visits:[],registered:false};byKey.set(key,record);}
+  const legacyMatch=!vehicleId&&contactId?[...byKey.values()].filter(r=>r.registered&&r.unitId===ownerUnit&&r.plate===plate&&r.contactId===contactId):[];
+  let record=byKey.get(key)||(legacyMatch.length===1?legacyMatch[0]:null);
+  if(!record){record={plate,model:order.model||'',vehicleId,unitId:ownerUnit,contactId,contact:sourceContacts().find(c=>String(c.id)===contactId)||null,visits:[],registered:false};byKey.set(key,record);}
   record.visits.push(order);
  }
 
@@ -98,9 +133,9 @@ function renderVehicleHistoryAccess(){
  const localDay=value=>{if(typeof value!=='string'||!Number.isFinite(Date.parse(value)))return '';try{return unitDay(value)||''}catch{return ''}};
  const matchesPeriod=order=>{const day=localDay(order.created);return (!start&&!end)||Boolean(day&&(!start||day>=start)&&(!end||day<=end));};
  const rows=[...byKey.values()].filter(record=>(!rawQuery||plateValue(record.plate).includes(plateQuery)||searchText(record.contact?.name||'').includes(nameQuery)||record.visits.some(order=>searchText(order.customer||'').includes(nameQuery)||searchText(order.model||'').includes(nameQuery))||searchText(record.model||'').includes(nameQuery))&&((!start&&!end)||record.visits.some(matchesPeriod))).sort((a,b)=>String(a.contact?.name||a.visits[0]?.customer||'').localeCompare(String(b.contact?.name||b.visits[0]?.customer||''),'pt-BR')||a.plate.localeCompare(b.plate));
- const withoutVehicle=(!start&&!end)?demoContacts.filter(c=>!vehicles(c).length&&!rows.some(r=>r.contactId===String(c.id||''))&&(!rawQuery||searchText(c.name||'').includes(nameQuery))):[];
+ const withoutVehicle=(!start&&!end)?sourceContacts().filter(c=>!vehicles(c).length&&!rows.some(r=>r.contactId===String(c.id||''))&&(!rawQuery||searchText(c.name||'').includes(nameQuery))):[];
 
- const image=record=>{const p=record.registered&&record.photo;if(!p||!['image/png','image/jpeg'].includes(p.mime)||typeof p.content!=='string'||p.content.length>350000||!/^[A-Za-z0-9+/=]+$/.test(p.content))return '<p>Foto cadastral: não registrada.</p>';return '<p>Foto cadastral do veículo (não comprova a condição na entrada):</p><img class="reg-photo" alt="Foto cadastral de '+esc(record.plate)+'" src="data:'+p.mime+';base64,'+esc(p.content)+'">';};
+ const image=record=>{const p=record.registered&&record.photo;if(!p||!['image/png','image/jpeg'].includes(p.mime)||typeof p.content!=='string'||p.content.length>350000||!/^[A-Za-z0-9+/=]+$/.test(p.content))return '<p>Foto cadastral: não registrada.</p>';return '<p>Foto cadastral '+(p.demo_fixture?'fictícia ilustrativa ':'')+'do veículo (não comprova a condição na entrada):</p><img class="reg-photo" alt="Foto cadastral de '+esc(record.plate)+'" src="data:'+p.mime+';base64,'+esc(p.content)+'">';};
  slot.innerHTML=rows.map(record=>{
   const eligible=record.visits.filter(matchesPeriod).sort((a,b)=>(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
   const visitHtml=eligible.map(order=>{
@@ -113,7 +148,7 @@ function renderVehicleHistoryAccess(){
    return '<article class="visit-item"><strong>'+esc(order.id||'OS não identificada')+' · '+esc(timestamp(order.created))+'</strong><p>Cliente da visita: '+esc(order.customer||'Não informado')+'</p><p>'+esc(order.service_name||'Serviço não identificado')+' · '+(Number.isFinite(order.amount)?money(order.amount):'Valor não registrado')+' · '+esc(labels[order.status]||order.status||'Etapa não registrada')+'</p><p>Entrada: '+esc(timestamp(order.created))+' · Entrega: '+esc(timestamp(order.delivered_at))+'</p><p>Fotos de entrada da visita vinculadas à OS: '+entries.length+' · Fotos de saída: '+exits.length+(dates.length?' · Registro da foto: '+esc(dates.join(', ')):'')+'</p>'+(!entries.length?'<p>Nenhuma foto de entrada registrada para esta OS.</p>':'')+photoGroup(entries,'Fotos de entrada')+photoGroup(exits,'Fotos de saída')+(incidents.length?'<p>Ocorrências: '+incidents.map(i=>esc(i.description||'Não descrita')+' · '+(i.resolved?'resolvida':'pendente')).join('; ')+'</p>':'')+(order.notes?'<p>Observações: '+esc(order.notes)+'</p>':'')+'<button type="button" data-detail="'+esc(order.id)+'">Ver ordem e fotos</button></article>';
   }).join('')||'<p>Nenhuma visita no período.</p>';
   const missing=record.visits.length-eligible.length;
-  return '<article class="vehicle-history-access-card" data-history-plate="'+esc(record.plate)+'" data-history-contact="'+esc(record.contactId)+'"><h4>'+esc(record.plate)+' · '+esc(record.model||'Modelo não informado')+'</h4><p>Cliente vinculado: '+esc(record.contact?.name||'Não confirmado')+(record.contactId?' · ID '+esc(record.contactId):'')+'</p><p>'+esc(record.vehicleId?'ID do veículo: '+record.vehicleId+' · Unidade: '+record.unitId:'ID do veículo não registrado. Consulta limitada à placa e ao vínculo explícito do cliente na unidade; visitas sem vínculo permanecem separadas.')+'</p>'+image(record)+'<p>'+eligible.length+' de '+record.visits.length+' visita(s)'+(missing?' (outras fora do período ou sem data utilizável)':'')+'</p><div class="visit-timeline">'+visitHtml+'</div></article>';
+  return '<article class="vehicle-history-access-card" data-history-plate="'+esc(record.plate)+'" data-history-contact="'+esc(record.contactId)+'"><h4>'+esc(record.plate)+' · '+esc(record.model||'Modelo não informado')+'</h4><p>Cliente vinculado: '+esc(record.contact?.name||'Não confirmado')+(record.contactId?' · ID '+esc(record.contactId):'')+'</p><p>Telefone: '+esc(record.contact?.phone||'Não informado')+' · Cor: '+esc(record.color||'Não informada')+' · Cadastro: '+esc(record.registered?timestamp(record.created):'Não registrado')+' · Situação: '+(record.registered?(isVehicleActive(record)?'Ativo':'Arquivado'):'Histórico derivado da visita')+'</p>'+(record.archive_reason?'<p>Motivo do arquivamento: '+esc(record.archive_reason)+'</p>':'')+'<p>'+esc(record.vehicleId?'ID do veículo: '+record.vehicleId+' · Unidade: '+record.unitId:'ID do veículo não registrado. Consulta limitada à placa e ao vínculo explícito do cliente na unidade; visitas sem vínculo permanecem separadas.')+'</p>'+image(record)+'<p>'+eligible.length+' de '+record.visits.length+' visita(s)'+(missing?' (outras fora do período ou sem data utilizável)':'')+'</p><div class="visit-timeline">'+visitHtml+'</div></article>';
  }).join('')||'<p>Nenhum veículo corresponde aos filtros.</p>';
  if(withoutVehicle.length)slot.insertAdjacentHTML('beforeend','<section class="vehicle-history-access-card" aria-label="Clientes sem veículo cadastrado"><h4>Clientes sem veículo cadastrado</h4>'+withoutVehicle.map(c=>'<p>'+esc(c.name||'Cliente sem nome')+' · '+(c.active?'Ativo':'Arquivado')+'</p>').join('')+'</section>');
 }
@@ -122,7 +157,7 @@ function renderVehicleHistoryAccess(){
 function vehicleHistory(){
  hideTools();d('#content').hidden=false;
  if(!allowed()){d('#content').textContent='Histórico indisponível nesta sessão.';return;}
- demoSync();
+ syncLocal();
  d('#content').innerHTML=''; d('#content').insertAdjacentHTML('beforeend','<section id="vehicle-history-access" class="report-panel" aria-labelledby="vehicle-history-access-title"><h3 tabindex="-1" id="vehicle-history-access-title">Consulta de clientes e veículos</h3><p>Pesquise o cadastro e os atendimentos, com fotos cadastrais e registros de cada visita. Consulta somente leitura.</p><div class="reg-fields"><label>Cliente, placa ou modelo<input id="vehicle-history-search" type="search" placeholder="Nome, ABC1D23 ou modelo"></label><label>Atendimentos de<input id="vehicle-history-start" type="date"></label><label>Atendimentos até<input id="vehicle-history-end" type="date"></label></div><div id="vehicle-history-access-results"></div></section>');
  for(const id of ['vehicle-history-search','vehicle-history-start','vehicle-history-end'])d('#'+id)?.addEventListener('input',renderVehicleHistoryAccess);
  renderVehicleHistoryAccess();
@@ -131,31 +166,68 @@ function vehicleHistory(){
 function registration(force=false){
  hideTools();d('#content').hidden=false;
  if(!allowed()){d('#content').textContent='Cadastro indisponível nesta sessão.';return;}
+ if(!capability('vehicleRegistration')&&!capability('vehicleEdit')&&!capability('vehicleArchive')){d('#content').textContent='Cadastros SQL ainda não autorizados nesta sessão. Nenhuma gravação local será feita.';return;}
  if(!force&&d('#vehicle-registration-form')&&(d('#vehicle-registration-form').dataset.saving==='true'||[...d('#vehicle-registration-form').elements].some(e=>e.tagName==='INPUT'&&e.value||e.name==='contact_id'&&e.value)))return;
- demoSync();
- const people=demoContacts.filter(c=>c.active===true);
- const html='<section id="registration-panel" class="report-panel"><h2>Cadastro de cliente e veículo</h2><p>Somente dados fictícios. Uma placa por cadastro, sem criar atendimento ou ordem de serviço. O CPF não será coletado neste ambiente público.</p><form id="vehicle-registration-form"><fieldset><legend>Dados do cliente</legend><label>Cliente existente (opcional)<select name="contact_id"><option value="">Novo cliente</option>'+people.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' · '+esc(c.id)+'</option>').join('')+'</select></label><div class="reg-fields"><label>Nome<input name="name" maxlength="100" required></label><label>Telefone (opcional)<input name="phone" maxlength="30" type="tel"></label></div></fieldset><fieldset><legend>Dados do veículo</legend><div class="reg-fields"><label>Placa<input name="plate" maxlength="8" required placeholder="ABC1D23"></label><label>Modelo<input name="model" maxlength="100" required></label><label>Cor<input name="color" maxlength="50"></label><label>Foto fictícia (opcional)<input type="file" name="photo" accept="image/png,image/jpeg"><small>JPEG ou PNG, até 256 KB.</small></label></div></fieldset><button type="submit" class="primary">Salvar cadastro</button><p role="status" class="reg-note" id="registration-status"></p></form><p class="reg-note">Selecione o cliente por seu identificador para incluir outro veículo. Consulte as fichas na aba 3. Consulta de clientes e veículos.</p></section>';
+ syncLocal();
+ const people=sourceContacts().filter(c=>c.active===true);
+ const html='<section id="registration-panel" class="report-panel"><h2>Cadastro de cliente e veículo</h2><p>'+(sqlMode()?'Cadastro na unidade autenticada do SQL Server.':'Somente dados fictícios neste navegador.')+' Uma placa por cadastro, sem criar atendimento ou ordem de serviço. O CPF não é coletado nesta tela.</p><form id="vehicle-registration-form"><fieldset><legend>Dados do cliente</legend><label>Cliente existente (opcional)<select name="contact_id"><option value="">Novo cliente</option>'+people.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' · '+esc(c.id)+'</option>').join('')+'</select></label><div class="reg-fields"><label>Nome<input name="name" maxlength="100" required></label><label>Telefone (opcional)<input name="phone" maxlength="30" type="tel"></label></div></fieldset><fieldset><legend>Dados do veículo</legend><label>Veículo existente (para editar ou arquivar)<select name="vehicle_id"><option value="">Escolha um veículo</option></select></label><div class="os-register-actions"><button type="button" data-reg-action="create">Cadastrar</button><button type="button" data-reg-action="edit" disabled>Editar</button><button type="button" data-reg-action="archive" disabled>Arquivar cadastro</button></div><div class="reg-fields"><label>Placa<input name="plate" maxlength="8" required placeholder="ABC1D23"></label><label>Modelo<input name="model" maxlength="100" required></label><label>Cor<input name="color" maxlength="50"></label><label>Foto cadastral (opcional)<input type="file" name="photo" accept="image/png,image/jpeg"><small>JPEG ou PNG, até 256 KB. Use imagens fictícias nesta homologação.</small></label></div><label id="registration-archive-reason" hidden>Motivo do arquivamento<textarea name="reason" maxlength="500"></textarea></label><p id="registration-mode" role="status">Cadastrar novo veículo</p></fieldset><div class="os-register-actions"><button type="submit" class="primary" id="registration-save">Salvar cadastro</button><button type="button" id="registration-cancel">Cancelar</button></div><p role="status" class="reg-note" id="registration-status"></p></form><p class="reg-note">Selecione o cliente pelo identificador; arquivar preserva cadastro e visitas anteriores. Consulte as fichas na aba 3.</p></section>';
  d('#content').innerHTML=html;
- const f=d('#vehicle-registration-form');
- f.elements.contact_id.addEventListener('change',()=>{
-  const c=people.find(x=>x.id===f.elements.contact_id.value);
-  f.elements.name.value=c?.name||'';f.elements.phone.value=c?.phone||'';f.elements.name.readOnly=Boolean(c);f.elements.phone.readOnly=Boolean(c);
- });
+ const f=d('#vehicle-registration-form');let action='create',selected,vehicle;
+ const mode=d('#registration-mode'),reason=d('#registration-archive-reason');
+ const fieldNames=['plate','model','color','photo','name','phone'];
+ const key=v=>v.id||v.vehicle_id||v.plate;
+ function chooseAction(next){
+  action=next;
+  const edit=action==='edit',archive=action==='archive';
+  f.elements.vehicle_id.disabled=!selected;
+  f.elements.plate.readOnly=edit||archive;
+  f.elements.name.readOnly=Boolean(selected)&&(!edit||sqlMode()&&!capability('contactEdit'));
+  f.elements.phone.readOnly=Boolean(selected)&&(!edit||sqlMode()&&!capability('contactEdit'));
+  for(const name of fieldNames)f.elements[name].disabled=archive;
+  reason.hidden=!archive;f.elements.reason.required=archive;
+  const save=d('#registration-save');save.disabled=!capability(action==='create'?'vehicleRegistration':edit?'vehicleEdit':'vehicleArchive')||(edit||archive)&&!vehicle;
+  save.textContent=archive?'Arquivar cadastro':edit?'Salvar alterações':'Salvar cadastro';
+  mode.textContent=archive?'Arquivar sem excluir visitas ou fotos. Informe o motivo.':edit?(sqlMode()&&!capability('contactEdit')?'Editar veículo; nome e telefone do cliente permanecem inalterados.':'Editar os dados do cadastro; as visitas anteriores permanecem intactas.'):'Cadastrar novo veículo';
+  if(edit||archive){f.elements.plate.value=vehicle?.plate||'';f.elements.model.value=vehicle?.model||'';f.elements.color.value=vehicle?.color||'';}
+ }
+ function choosePerson(){
+  selected=people.find(x=>x.id===f.elements.contact_id.value);vehicle=null;
+  f.elements.name.value=selected?.name||'';f.elements.phone.value=selected?.phone||'';
+  f.elements.vehicle_id.innerHTML='<option value="">Escolha um veículo</option>'+vehicles(selected||{}).map(v=>'<option value="'+esc(key(v))+'" '+(!isVehicleActive(v)?'disabled':'')+'>'+esc(v.plate+' · '+v.model+(!isVehicleActive(v)?' · Arquivado':''))+'</option>').join('');
+  f.elements.plate.value='';f.elements.model.value='';f.elements.color.value='';f.elements.photo.value='';f.elements.reason.value='';updateButtons();chooseAction('create');
+ }
+ function updateButtons(){f.querySelector('[data-reg-action=edit]').disabled=!vehicle||!capability('vehicleEdit');f.querySelector('[data-reg-action=archive]').disabled=!vehicle||!capability('vehicleArchive');f.querySelector('[data-reg-action=create]').disabled=!capability('vehicleRegistration');}
+ f.elements.contact_id.addEventListener('change',choosePerson);
+ f.elements.vehicle_id.addEventListener('change',()=>{vehicle=vehicles(selected||{}).find(v=>key(v)===f.elements.vehicle_id.value&&isVehicleActive(v));updateButtons();chooseAction(vehicle&&capability('vehicleEdit')?'edit':'create');});
+ for(const b of f.querySelectorAll('[data-reg-action]'))b.addEventListener('click',()=>{const next=b.dataset.regAction;if(next==='create'){f.elements.vehicle_id.value='';vehicle=null;for(const name of ['plate','model','color','photo','reason'])f.elements[name].value='';}updateButtons();chooseAction(next);});
+ d('#registration-cancel').onclick=()=>registration(true);
+ updateButtons();chooseAction('create');
  f.addEventListener('submit',async e=>{
   e.preventDefault();const status=d('#registration-status'),epoch=sessionEpoch,nav=navigationRequest;
   const current=()=>allowed()&&sessionEpoch===epoch&&navigationRequest===nav&&view==='customers'&&f.isConnected;
-  if(!current()||f.dataset.saving==='true')return;
-  f.dataset.saving='true';const selected=people.find(x=>x.id===f.elements.contact_id.value);
-  const payload={id:requestKey(),contact_id:selected?.id||'',expected_revision:selected?.revision,name:f.elements.name.value,phone:f.elements.phone.value,plate:f.elements.plate.value,model:f.elements.model.value,color:f.elements.color.value};
+  if(!current()||f.dataset.saving==='true'||d('#registration-save').disabled)return;
+  if(action==='archive'&&!window.confirm('Arquivar '+vehicle.plate+' sem excluir o histórico?'))return;
+  f.dataset.saving='true';
+  const payload={action,id:requestKey(),contact_id:selected?.id||'',expected_revision:sqlMode()&&action==='edit'?vehicle?.revision:selected?.revision,expected_contact_revision:sqlMode()&&action==='edit'?selected?.revision:undefined,vehicle_id:vehicle?key(vehicle):undefined,name:f.elements.name.value,phone:f.elements.phone.value,plate:f.elements.plate.value,model:f.elements.model.value,color:f.elements.color.value,reason:f.elements.reason.value};
   const unlock=lockControls(f);
-  try{payload.photo=await packPhoto(f.elements.photo.files[0]);if(!current())return;const result=await api('/api/vehicle-registration',payload,{isCurrent:current});await loadContacts({isCurrent:current});if(!current())return;registration(true);d('#registration-status').textContent='Cadastro salvo: '+result.plate+' · ID '+result.contact_id+'. Nenhuma OS foi criada.';}catch(err){if(current())status.textContent=err.message;}finally{unlock();delete f.dataset.saving;}
+  try{
+   if(action!=='archive'){const packed=await packPhoto(f.elements.photo.files[0]);if(packed)payload.photo=packed;else if(action==='create')payload.photo=null;}
+   if(!current())return;const result=await api('/api/vehicle-registration',payload,{isCurrent:current});
+   if(!result||!result.contact_id||!result.plate)throw Error('Gravação não confirmada. Atualize a consulta.');
+   if(!await loadContacts({isCurrent:current})||!current())return;
+   registration(true);d('#registration-status').textContent=(action==='archive'?'Cadastro arquivado: ':action==='edit'?'Cadastro atualizado: ':'Cadastro salvo: ')+result.plate+' · ID '+result.contact_id+'. Nenhuma OS foi criada.';
+   if(action!=='archive'&&capability('orderEntry')){
+    const b=document.createElement('button');b.type='button';b.id='registration-receive-now';b.textContent='Registrar entrada deste veículo';
+    b.onclick=async()=>{if(!allowed()||!await navigateTo('receive'))return;const target=[...document.querySelectorAll('[data-registered-receive]')].find(x=>x.dataset.registeredReceive===result.plate);if(target&&!target.disabled)target.click();else toast('Consulte a capacidade ou a ordem aberta antes de registrar uma entrada.');};d('#registration-status').after(b);
+   }
+  }catch(err){if(current())status.textContent=err.message;}finally{unlock();delete f.dataset.saving;}
  });
 }
 let receiveQuery='';
 function receiveRows(){
  const result=new Map();
- for(const c of demoContacts)for(const v of vehicles(c))result.set(v.plate,{...v,contact:c,visits:[]});
- for(const o of demoOrders){
+ for(const c of sourceContacts())for(const v of vehicles(c))result.set(v.plate,{...v,contact:c,visits:[]});
+ for(const o of sourceOrders()){
   if(!o.plate)continue;
   if(!result.has(o.plate))result.set(o.plate,{plate:o.plate,model:o.model||'',color:'',contact:null,visits:[]});
   result.get(o.plate).visits.push(o);
@@ -165,36 +237,36 @@ function receiveRows(){
   if(!r.contact&&r.visits.length){
    const ids=new Set(r.visits.map(o=>o.contact_id||''));
    if(ids.size===1&&!ids.has('')){
-    const matches=demoContacts.filter(c=>c.id===[...ids][0]&&typeof c.active==='boolean');
+    const matches=sourceContacts().filter(c=>c.id===[...ids][0]&&typeof c.active==='boolean');
     if(matches.length===1)r.contact=matches[0];else r.unconfirmed=true;
    }else if(ids.size>1)r.unconfirmed=true;
   }
  }
  return [...result.values()].sort((a,b)=>a.plate.localeCompare(b.plate));
 }
-function capacity(){return {busy:demoOrders.filter(o=>o.status!=='entregue'&&o.bay).length,max:demoConfig.bay_count,waiting:demoOrders.filter(o=>o.status==='aguardando').length};}
+function capacity(){const rows=sourceOrders(),config=sourceConfig();return {busy:rows.filter(o=>isActiveOrder(o)&&o.bay).length,max:config.bay_count,waiting:rows.filter(o=>o.status==='aguardando'&&!o.bay).length,free:availableStartBays(config,rows.filter(isActiveOrder))||[]};}
 function renderReceiveList(){
  const slot=d('#receive-list');if(!slot||!allowed())return;
  const q=searchText(receiveQuery),rows=receiveRows().filter(r=>!q||searchText([r.plate,r.model,r.color,r.contact?.name,...r.visits.map(o=>o.customer)].join(' ')).includes(q));
- const full=capacity().waiting>=2;
+ const full=capacity().waiting>=2||!capability('orderEntry');
  slot.innerHTML='<p role="status">'+rows.length+' veículo(s)</p><div class="receiving-cards">'+(rows.map(r=>{
-  const active=r.visits.find(o=>o.status!=='entregue'),photo=r.photo&&['image/png','image/jpeg'].includes(r.photo.mime)&&/^[A-Za-z0-9+/=]+$/.test(r.photo.content)?'<img class="reg-photo" alt="Foto fictícia cadastrada" src="data:'+r.photo.mime+';base64,'+esc(r.photo.content)+'">':'';
-  return '<article><h3>'+esc(r.plate)+' · '+esc(r.model||'Modelo não informado')+'</h3>'+photo+'<p>'+esc(r.color||'')+'</p><p><strong>Cliente cadastrado:</strong> '+esc(r.contact?.name||(r.unconfirmed?'Vínculo histórico não confirmado; selecione o cliente na entrada':'Sem cadastro vinculado; confira dados da visita'))+'</p><p>'+r.visits.length+' atendimento(s)</p><details><summary>Histórico de visitas</summary>'+(r.visits.map(o=>'<p>'+esc(o.customer||'Cliente não informado')+' · '+esc(o.service_name||serviceName(o))+' · '+money(o.amount)+' · '+esc(labels[o.status]||o.status)+' <button type="button" data-detail="'+esc(o.id)+'">Ver OS</button></p>').join('')||'<p>Nenhum atendimento ainda.</p>')+'</details>'+(active?'<button type="button" data-detail="'+esc(active.id)+'">Já recebido · Abrir OS</button>':r.contact?.active===false?'<p>Cliente arquivado. Consulte cadastro antes de receber.</p>':'<button type="button" class="primary" data-registered-receive="'+esc(r.plate)+'" '+(full?'disabled':'')+'>Receber veículo</button>')+'</article>';
+  const active=r.visits.find(o=>isActiveOrder(o)),photo=r.photo&&['image/png','image/jpeg'].includes(r.photo.mime)&&/^[A-Za-z0-9+/=]+$/.test(r.photo.content)?'<img class="reg-photo" alt="Foto fictícia cadastrada" src="data:'+r.photo.mime+';base64,'+esc(r.photo.content)+'">':'';
+  return '<article><h3>'+esc(r.plate)+' · '+esc(r.model||'Modelo não informado')+'</h3>'+photo+'<p>'+esc(r.color||'')+'</p><p><strong>Cliente cadastrado:</strong> '+esc(r.contact?.name||(r.unconfirmed?'Vínculo histórico não confirmado; selecione o cliente na entrada':'Sem cadastro vinculado; confira dados da visita'))+'</p><p>'+r.visits.length+' atendimento(s)</p><details><summary>Histórico de visitas</summary>'+(r.visits.map(o=>'<p>'+esc(o.customer||'Cliente não informado')+' · '+esc(o.service_name||serviceName(o))+' · '+money(o.amount)+' · '+esc(labels[o.status]||o.status)+' <button type="button" data-detail="'+esc(o.id)+'">Ver OS</button></p>').join('')||'<p>Nenhum atendimento ainda.</p>')+'</details>'+(active?'<button type="button" data-detail="'+esc(active.id)+'">Já recebido · Abrir OS</button>':(r.contact?.active===false||!isVehicleActive(r))?'<p>Cliente ou veículo arquivado. Consulte cadastro antes de receber.</p>':'<button type="button" class="primary" data-registered-receive="'+esc(r.plate)+'" '+(full?'disabled':'')+'>Receber veículo</button>')+'</article>';
  }).join('')||'<p>Nenhum veículo encontrado.</p>')+'</div>';
- const contactList=demoContacts.filter(c=>!q||searchText(c.name+' '+(c.phone||'')+' '+c.id).includes(q)||rows.some(r=>r.contact?.id===c.id));
+ const contactList=sourceContacts().filter(c=>!q||searchText(c.name+' '+(c.phone||'')+' '+c.id).includes(q)||rows.some(r=>r.contact?.id===c.id));
  slot.insertAdjacentHTML('beforeend','<h3>Todos os clientes cadastrados</h3><p>Contatos sem veículo também aparecem aqui. Consulte, edite ou confira o histórico da ficha oficial.</p><div class="receiving-cards">'+(contactList.map(c=>'<article><h3>'+esc(c.name)+'</h3><p>'+esc(c.id)+' · '+(c.active?'Ativo':'Arquivado')+'</p><p>'+receiveRows().filter(r=>r.contact?.id===c.id).length+' veículo(s) vinculado(s)</p><button type="button" data-receive-contact="'+esc(c.id)+'">Consultar ficha do cliente</button></article>').join('')||'<p>Nenhum cliente encontrado.</p>')+'</div>');
 }
 function receive(){
  hideTools();d('#content').hidden=false;
  if(!allowed()){d('#content').textContent='Recebimento indisponível nesta sessão.';return;}
- demoSync();const cap=capacity();
- d('#content').innerHTML='<section class="report-panel"><h2>Clientes, veículos e histórico</h2><div class="receiving-capacity"><div>Boxes ocupados<strong>'+cap.busy+' / '+cap.max+'</strong></div><div>Fila de espera<strong>'+cap.waiting+' / 2</strong></div></div>'+(cap.waiting>=2?'<p role="status">Fila cheia. Libere uma vaga antes de receber outro veículo.</p>':'')+'<label>Pesquisar por placa, modelo ou cliente<input id="registered-receive-search" type="search" value="'+esc(receiveQuery)+'"></label><button type="button" data-registered-receive="" '+(cap.waiting>=2?'disabled':'')+'>Receber novo veículo</button><div id="receive-list"></div></section>';
+ syncLocal();const cap=capacity();
+ d('#content').innerHTML='<section class="report-panel"><h2>Clientes, veículos e histórico</h2><div class="receiving-capacity"><div>Boxes ocupados<strong>'+cap.busy+' / '+cap.max+'</strong></div><div>Fila de espera<strong>'+cap.waiting+' / 2</strong></div></div>'+(!capability('orderEntry')?'<p role="status">Entrada SQL ainda não disponível nesta sessão. Nenhum atendimento será gravado localmente.</p>':cap.waiting>=2?'<p role="status">Fila cheia. Libere uma vaga antes de receber outro veículo.</p>':'')+'<label>Pesquisar por placa, modelo ou cliente<input id="registered-receive-search" type="search" value="'+esc(receiveQuery)+'"></label><button type="button" data-registered-receive="" '+(cap.waiting>=2||!capability('orderEntry')?'disabled':'')+'>Receber novo veículo</button><div id="receive-list"></div></section>';
  d('#registered-receive-search').addEventListener('input',e=>{receiveQuery=e.target.value;renderReceiveList();});renderReceiveList();
 }
 let osMode='register',osSelectedId='';
 window.CarWashOpenOrderHistory=()=>{if(view==='history'&&allowed()){osMode='history';render();}};
 function osSafeTimestamp(value){if(typeof value!=='string'||!Number.isFinite(Date.parse(value)))return 'Não informado';try{return unitTimestamp(value)}catch{return 'Não informado'}}
-function osRegisteredSource(){return Array.isArray(orders)?orders.filter(o=>o&&typeof o.id==='string'&&o.id&&o.status!=='entregue'&&orders.filter(row=>row?.id===o.id).length===1):[];}
+function osRegisteredSource(){return Array.isArray(orders)?orders.filter(o=>o&&typeof o.id==='string'&&o.id&&isActiveOrder(o)&&orders.filter(row=>row?.id===o.id).length===1):[];}
 function osRegisterPreview(order){
  const slot=d('#os-register-preview');if(!slot)return;
  if(!order){slot.innerHTML='<p class="empty" role="status">Selecione um veículo já recebido para conferir e abrir sua ficha oficial.</p>';return;}
@@ -222,7 +294,7 @@ function osHistoryCompact(){
  const cell=(label,html)=>'<div class="os-history-cell" role="cell" data-label="'+esc(label)+'">'+html+'</div>';
  const table='<section class="os-history-table" role="table" aria-label="Ordens de serviço no histórico filtrado"><div class="os-history-head" role="row">'+headers.map(h=>'<span role="columnheader">'+esc(h)+'</span>').join('')+'</div>'+ids.map(id=>{
   const o=byId.get(id),price=Number.isFinite(o.amount)?money(o.amount):'Não informado',incident=(o.incidents||[]).some(i=>!i.resolved),payment=o.payment?'Pago':'Pagamento pendente';
-  return '<article class="os-history-row" role="row" data-os-history-id="'+esc(id)+'">'+cell(headers[0],esc(osSafeTimestamp(o.created)))+cell(headers[1],'<strong>'+esc(o.plate||'Não informado')+'</strong>')+cell(headers[2],esc(o.customer||'Cliente presencial'))+cell(headers[3],esc(o.model||'Veículo recebido'))+cell(headers[4],esc(o.service_name||serviceName(o)))+cell(headers[5],'<strong>'+esc(price)+'</strong>')+cell(headers[6],'<span class="status-tag status-'+esc(o.status)+'">'+esc(labels[o.status]||o.status)+'</span><small>'+esc(payment)+(incident?' · Ocorrência pendente':'')+'</small><small>'+esc(o.responsible?'Responsável: '+o.responsible:'Responsável não definido')+'</small>')+'<div class="os-history-cell os-history-actions" role="cell" data-label="Ação"><button type="button" data-detail="'+esc(id)+'">Ver OS e fotos</button>'+(o.status!=='entregue'&&next[o.status]?'<button class="primary" type="button" data-advance="'+esc(id)+'">'+esc(next[o.status])+'</button>':'')+'</div></article>';
+  return '<article class="os-history-row" role="row" data-os-history-id="'+esc(id)+'">'+cell(headers[0],esc(osSafeTimestamp(o.created)))+cell(headers[1],'<strong>'+esc(o.plate||'Não informado')+'</strong>')+cell(headers[2],esc(o.customer||'Cliente presencial'))+cell(headers[3],esc(o.model||'Veículo recebido'))+cell(headers[4],esc(o.service_name||serviceName(o)))+cell(headers[5],'<strong>'+esc(price)+'</strong>')+cell(headers[6],'<span class="status-tag status-'+esc(o.status)+'">'+esc(labels[o.status]||o.status)+'</span><small>'+esc(payment)+(incident?' · Ocorrência pendente':'')+'</small><small>'+esc(o.responsible?'Responsável: '+o.responsible:'Responsável não definido')+'</small>')+'<div class="os-history-cell os-history-actions" role="cell" data-label="Ação"><button type="button" data-detail="'+esc(id)+'">Ver OS e fotos</button>'+(isActiveOrder(o)&&next[o.status]?'<button class="primary" type="button" data-advance="'+esc(id)+'">'+esc(next[o.status])+'</button>':'')+'</div></article>';
  }).join('')+'</section>';
  list.outerHTML=table;
 }
@@ -256,6 +328,10 @@ for(const [id,eventName] of [['search','oninput'],['stage','onchange']]){const c
 const baseNavigate=navigateTo;
 navigateTo=async function(destination,options){
  const prev=view;const result=await baseNavigate(destination,destination==='vehicle-history'?{...options,focusTarget:'#vehicle-history-access-title'}:options);
+ if(result&&sqlVerified()&&['receive','vehicle-history','customers'].includes(destination)){
+  const epoch=sessionEpoch,nav=navigationRequest,current=()=>allowed()&&sessionEpoch===epoch&&navigationRequest===nav&&view===destination;
+  try{if(!await loadContacts({isCurrent:current})||!current())return false;if(!await refresh({isCurrent:current})||!current())return false;render();}catch(error){if(current()){d('#content').textContent='Consulta SQL indisponível. Nenhum dado da DEMO será exibido.';toast(error.message);}return false;}
+ }
  if(result&&['receive','vehicle-history'].includes(destination)){
   d('#mobile-more')?.classList.add('selected');
   d('#mobile-more')?.setAttribute('aria-current','page');
@@ -266,9 +342,16 @@ navigateTo=async function(destination,options){
 const baseOpen=openCheckin;
 openCheckin=async function(plate,appointment,options={}){
  if(!allowed())return null;
- demoSync();
+ if(!capability('orderEntry')){toast('Entrada SQL não disponível. Nenhum atendimento será gravado localmente.');return null;}
+ syncLocal();
  if(capacity().waiting>=2){toast('A fila de espera está cheia. Promova um veículo antes de receber outro.');return null;}
  const result=await baseOpen(plate,appointment,options);
+ if(!result)return null;
+ const form=d('#form'),step=d('#entry-step-service');if(!form||!step)return result;
+ d('#entry-destination-field')?.remove();
+ const cap=capacity(),optionsHtml=(cap.waiting<2?'<option value="queue">Fila de espera · '+cap.waiting+' / 2 vagas ocupadas</option>':'')+(cap.waiting===0?cap.free.map(b=>'<option value="box:'+b+'">Box '+b+' livre · Alocar veículo</option>').join(''):'');
+ const field=document.createElement('label');field.id='entry-destination-field';field.innerHTML='Destino de entrada<select name="entry_target" required>'+optionsHtml+'</select><small>A disponibilidade será revalidada ao salvar. Se houver fila, promova os veículos que aguardam antes de alocar outro diretamente no box. A lavagem será iniciada separadamente.</small>';
+ step.insertBefore(field,step.querySelector('.entry-step-actions')||null);entryCaptureBaseline();
  return result;
 };
 document.addEventListener('click',async e=>{

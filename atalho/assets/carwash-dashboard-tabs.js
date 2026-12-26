@@ -153,11 +153,11 @@
   }
   function operationCounts(orders) {
     if (!Array.isArray(orders)) return null;
-    const allowed = ['aguardando', 'lavagem', 'acabamento', 'qualidade', 'pronto', 'entregue'];
+    const allowed = ['aguardando', 'lavagem', 'acabamento', 'qualidade', 'pronto', 'entregue', 'cancelada'];
     if (orders.some(order => !order || typeof order !== 'object' || !allowed.includes(order.status))) return null;
     return {
-      active: orders.filter(order => order.status !== 'entregue').length,
-      waiting: orders.filter(order => order.status === 'aguardando').length,
+      active: orders.filter(order => ['aguardando','lavagem','acabamento','qualidade','pronto'].includes(order.status)).length,
+      waiting: orders.filter(order => order.status === 'aguardando' && order.bay == null).length,
       ready: orders.filter(order => order.status === 'pronto').length
     };
   }

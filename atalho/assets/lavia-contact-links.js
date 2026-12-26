@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const states = Object.freeze({ unlinked: 'Sem contato vinculado', active: 'Contato ativo', archived: 'Contato arquivado', missing: 'ID de contato não encontrado' });
-  const stages = Object.freeze({ aguardando: 'Aguardando', lavagem: 'Em lavagem', acabamento: 'Acabamento', qualidade: 'Qualidade', pronto: 'Pronto', entregue: 'Entregue' });
+  const stages = Object.freeze({ aguardando: 'Aguardando', lavagem: 'Em lavagem', acabamento: 'Acabamento', qualidade: 'Qualidade', pronto: 'Pronto', entregue: 'Entregue', cancelada: 'Cancelada' });
   const unavailable = 'Consulta indisponível: fonte ausente, incompleta ou inconsistente. Nenhum total parcial foi apresentado. Os registros não foram alterados.';
   const stale = 'Os dados ou a sessão mudaram. Volte à lista de contatos para montar uma nova consulta. Nenhum registro foi alterado.';
   const id = value => typeof value === 'string' && value.length <= 128 && Boolean(value.trim());
@@ -42,7 +42,7 @@
     if (!result?.ok) return { ok: false, error: result?.error || unavailable };
     if (!(state === 'all' || Object.hasOwn(states, state)) || !['all', 'open', 'delivered'].includes(stage) || typeof query !== 'string' || query.length > 128 || !Number.isSafeInteger(page) || page < 0) return { ok: false, error: 'Confira os filtros da consulta.' };
     const term = normalize(query);
-    const rows = result.rows.filter(row => (state === 'all' || row.state === state) && (stage === 'all' || stage === 'delivered' && row.status === 'entregue' || stage === 'open' && row.status !== 'entregue') && (!term || normalize([row.id, row.plate, row.customer, row.contactId, row.contactName].join(' ')).includes(term)));
+    const rows = result.rows.filter(row => (state === 'all' || row.state === state) && (stage === 'all' || stage === 'delivered' && row.status === 'entregue' || stage === 'open' && ['aguardando','lavagem','acabamento','qualidade','pronto'].includes(row.status)) && (!term || normalize([row.id, row.plate, row.customer, row.contactId, row.contactName].join(' ')).includes(term)));
     const pages = Math.max(1, Math.ceil(rows.length / 20));
     const current = Math.min(page, pages - 1);
     return { ok: true, total: rows.length, page: current, pages, rows: rows.slice(current * 20, current * 20 + 20) };

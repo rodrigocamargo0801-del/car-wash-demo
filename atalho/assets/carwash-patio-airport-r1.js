@@ -46,7 +46,7 @@ function boxBar(){
   const chip=make('div','patio-v2-box'),rows=Array.isArray(box.rows)?box.rows:[],label=make('b','', 'Box '+box.bay);chip.append(label);
   if(!rows.length)chip.append(make('span','patio-v2-tag patio-v2-free','Livre'));
   else if(rows.length===1){
-   const row=rows[0];chip.append(make('span','patio-v2-box-plate',text(row.plate)),make('span','patio-v2-tag patio-v2-'+(states.includes(row.status)?row.status:'unknown'),stateLabel[row.status]||'A conferir'));
+   const row=rows[0];chip.append(make('span','patio-v2-box-plate',text(row.plate)),make('span','patio-v2-tag patio-v2-'+(states.includes(row.status)?row.status:'unknown'),(row.status==='aguardando'?'Aguardando início':stateLabel[row.status])||'A conferir'));
    if(row.link&&sourceOrder(row.id))chip.append(button('Ver OS',{'data-detail':row.id,'aria-label':'Ver OS do Box '+box.bay},'patio-v2-box-link'));
   }else{chip.append(make('span','patio-v2-tag patio-v2-unknown','Conflito · '+rows.length+' OS'));}
   bar.append(chip);
