@@ -3,7 +3,7 @@
  * endereços, portas, rotas internas ou caminhos de banco embutidos no código. */
 (function(){
  'use strict';
- const suiteVersion='atalho-tests-3.0-roteiro-manual-20261227';
+ const suiteVersion='atalho-tests-3.1-rotulos-20261227';
  const storageKey='lavia-car-wash-atalho-test-suite-v1';
  const statuses={
   untested:'Não executado',
@@ -584,12 +584,14 @@
  });
  const practiceCases=[
   ...Object.entries(practiceFixtures).map(([id,x],i)=>({id,suite:'pratica',gate:'demo',section:'Roteiro manual · Cadastro e operação',name:(i+1)+'. Cadastro de cliente e veículo · '+x.name,env:'DEMO pública, somente neste navegador.',precondition:'Pesquise '+x.plate+' na aba 3. Consulta de clientes e veículos. Se já existir, confira a ficha; não duplique.',where:'1. Cadastro de clientes e veículos → Novo cliente → Cadastrar. Digite os campos abaixo. Para testar o anexo, baixe a imagem fictícia pelo link deste teste e depois selecione-a em Foto cadastral. Salvar cadastro. Abra 3. Consulta de clientes e veículos, procure a placa e confira. Volte a Testes para marcar o resultado. Repita uma vez por ficha.',data:'Nome: '+x.name+' | Telefone: deixe vazio (opcional) | Placa: '+x.plate+' | Modelo: '+x.model+' | Cor: '+x.color+' | Foto: baixe a imagem ilustrativa do veículo pelo link abaixo (JPEG/PNG até 256 KB). Se indisponível, use o cartão de teste alternativo. CPF não é solicitado.',expected:'Uma ficha da pessoa e do veículo, placa/modelo/cor iguais aos campos e foto de teste visível na Consulta ao buscar a placa e após F5. Nenhuma OS ou reserva é criada automaticamente.',fixture:x})),
-  {id:'T93',suite:'pratica',gate:'demo',section:'Roteiro manual · Cadastro e operação',name:'4. Criar um agendamento',env:'DEMO pública; reserva fictícia somente neste navegador.',precondition:'T90 salvo: Beatriz / FIC9A91. Se já existe reserva para esse veículo no horário selecionado, consulte antes de criar outra.',where:'1. Cadastro → selecione Beatriz Fictícia e FIC9A91 → Agendar. Confira os dados vinculados. Escolha Lavagem externa, data de hoje se houver horário livre; caso contrário, próxima disponível. Não force uma reserva em data indisponível. Revisar sem gravar → confirmar uma única reserva fictícia. Abra 2. Consulta de agendamentos e selecione a data usada.',data:'Cliente Beatriz Fictícia; placa FIC9A91; Fiat Uno amarelo; serviço Lavagem externa; preço do catálogo mostrado pelo sistema (sem alterar), horário e box disponíveis.',expected:'Exatamente uma reserva fictícia com a identidade correta, serviço/hora visíveis na Agenda. Não cria OS, não cobra nem envia mensagem.'},
-  {id:'T94',suite:'pratica',gate:'demo',section:'Roteiro manual · Cadastro e operação',name:'5. Cadastrar uma ordem de serviço',env:'DEMO pública; atendimento fictício.',precondition:'T90/T91 salvos. Preferência: receber a reserva da Beatriz (FIC9A91) do T93, se a ação Receber estiver disponível na data. Se for futura ou indisponível, use César (FIC9A92) em uma entrada independente. Pátio precisa ter capacidade; se já houver OS aberta para a placa escolhida, consulte a existente e não duplique.',where:'Se a reserva da Beatriz puder ser recebida, abra 2. Consulta de agendamentos, localize FIC9A91 e use Receber. Caso a reserva seja futura ou esteja indisponível (por exemplo, domingo sem atendimento), faça o ensaio independente com César: 5. Pátio e lavagem → Registrar entrada → localize FIC9A92 → Receber veículo. Não receba a reserva futura antecipadamente. Baixe somente a imagem e/ou cartão correspondente à placa escolhida. Na etapa Veículo e fotos, use Escolher foto da galeria; confirme nome e placa, escolha o serviço contratado na reserva ou Lavagem externa para César, box livre ou espera, revise e confirme uma única entrada. Abra 6. Ordens de serviço e entrega → Cadastrar ordem de serviço e confira a mesma OS/atendimento. Consulte o Histórico. Não inicie lavagem, registre pagamento nem entregue o carro.',data:'Beatriz Fictícia / FIC9A91 / Fiat Uno amarelo / serviço da reserva T93; OU César Fictício / FIC9A92 / Toyota Etios cinza / Lavagem externa. Observação “Ensaio de OS fictícia”; box livre ou espera. Anexe apenas o arquivo da placa escolhida. Sem chave, pagamento ou entrega real.',expected:'Uma única OS vinculada à visita e veículo correto, ligada à reserva somente se recebeu Beatriz pela Agenda. Anexo fictício visível, OS presente no Pátio e histórico. Se a capacidade estiver cheia, marque Pendente / bloqueado e não force entrada.'},
+  {id:'T93',suite:'pratica',gate:'demo',section:'Roteiro manual · Cadastro e operação',name:'4. Criar um agendamento',env:'DEMO pública; reserva fictícia somente neste navegador.',precondition:'Teste 1 concluído: Beatriz / FIC9A91. Se já existe reserva para esse veículo no horário selecionado, consulte antes de criar outra.',where:'1. Cadastro → selecione Beatriz Fictícia e FIC9A91 → Agendar. Confira os dados vinculados. Escolha Lavagem externa, data de hoje se houver horário livre; caso contrário, próxima disponível. Não force uma reserva em data indisponível. Revisar sem gravar → confirmar uma única reserva fictícia. Abra 2. Consulta de agendamentos e selecione a data usada.',data:'Cliente Beatriz Fictícia; placa FIC9A91; Fiat Uno amarelo; serviço Lavagem externa; preço do catálogo mostrado pelo sistema (sem alterar), horário e box disponíveis.',expected:'Exatamente uma reserva fictícia com a identidade correta, serviço/hora visíveis na Agenda. Não cria OS, não cobra nem envia mensagem.'},
+  {id:'T94',suite:'pratica',gate:'demo',section:'Roteiro manual · Cadastro e operação',name:'5. Cadastrar uma ordem de serviço',env:'DEMO pública; atendimento fictício.',precondition:'Testes 1 e 2 concluídos. Preferência: receber a reserva da Beatriz (FIC9A91) do Teste 4, se a ação Receber estiver disponível na data. Se for futura ou indisponível, use César (FIC9A92) em uma entrada independente. Pátio precisa ter capacidade; se já houver OS aberta para a placa escolhida, consulte a existente e não duplique.',where:'Se a reserva da Beatriz puder ser recebida, abra 2. Consulta de agendamentos, localize FIC9A91 e use Receber. Caso a reserva seja futura ou esteja indisponível (por exemplo, domingo sem atendimento), faça o ensaio independente com César: 5. Pátio e lavagem → Registrar entrada → localize FIC9A92 → Receber veículo. Não receba a reserva futura antecipadamente. Baixe somente a imagem e/ou cartão correspondente à placa escolhida. Na etapa Veículo e fotos, use Escolher foto da galeria; confirme nome e placa, escolha o serviço contratado na reserva ou Lavagem externa para César, box livre ou espera, revise e confirme uma única entrada. Abra 6. Ordens de serviço e entrega → Cadastrar ordem de serviço e confira a mesma OS/atendimento. Consulte o Histórico. Não inicie lavagem, registre pagamento nem entregue o carro.',data:'Beatriz Fictícia / FIC9A91 / Fiat Uno amarelo / serviço da reserva do Teste 4; OU César Fictício / FIC9A92 / Toyota Etios cinza / Lavagem externa. Observação “Ensaio de OS fictícia”; box livre ou espera. Anexe apenas o arquivo da placa escolhida. Sem chave, pagamento ou entrega real.',expected:'Uma única OS vinculada à visita e veículo correto, ligada à reserva somente se recebeu Beatriz pela Agenda. Anexo fictício visível, OS presente no Pátio e histórico. Se a capacidade estiver cheia, marque Pendente / bloqueado e não force entrada.'},
   {id:'T95',suite:'pratica',gate:'demo',section:'Roteiro manual · Cadastro e operação',name:'6. Cadastrar uma conta a pagar',env:'Financeiro da DEMO, sem transferência bancária, pagamento ou cobrança.',precondition:'Verifique se já existe a despesa/conta de exemplo “Produtos de limpeza – prática”; não repita se já registrada.',where:'7. Financeiro → Contas a pagar → Nova conta → preencha a ficha abaixo → Salvar conta. Confira primeiro o valor em aberto. O cadastro de conta não possui campo de comprovante. Para testar também o anexo, baixe o comprovante SEM VALOR abaixo; somente na DEMO, use Registrar pagamento externo, selecione Pix fictício, data de hoje e anexe o arquivo; confirme apenas a baixa simulada se quiser fazer esse teste. Não faça Pix, pagamento ou transferência reais.',data:'Descrição: Produtos de limpeza – prática | Fornecedor: Fornecedor Fictício | Categoria: Produtos de limpeza (ou Produtos) | Valor: R$ 48,90 | Vencimento: data de hoje ou próxima data válida | Observações: Teste manual fictício | Comprovante: arquivo sintético sem valor, disponível abaixo (somente se simular a baixa DEMO).',expected:'Uma única conta de R$ 48,90, fornecedor e vencimento. Se não simular baixa, fica em aberto e não entra nas despesas pagas. Se confirmar a baixa fictícia opcional, fica Paga no histórico DEMO com comprovante acessível. Nenhum movimento bancário real.'},
   {id:'T96',suite:'pratica',gate:'pendente',section:'Roteiro manual · Cadastro e operação',name:'7. WhatsApp Business · teste real aguardando integração',env:'Meta: número oficial de teste, início gratuito se disponível e sem cobrança; somente destinatário cadastrado/autorizado.',precondition:'A integração real do webhook e do número de teste ainda NÃO está validada. O menu simulado passou 27/27; isso não comprova mensagens reais. Não envie mensagens, não gere token nem contrate plano por este roteiro.',where:'Depois que Aion confirmar a integração Meta real e o destinatário de teste: enviar Oi para o número de teste autorizado; conferir três opções; responder 1, 2 e 3 em ensaios separados. A opção 1 precisa abrir o mesmo agendamento público DEMO; a 2 informa preços fictícios; a 3 orienta falar com atendente, sem prometer atendimento humano integrado. Até a confirmação, mantenha este teste Pendente / bloqueado.',data:'Opção 1: Agendar · https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/ | Opção 2: Preços · catálogo DEMO | Opção 3: Atendente · teste, sem contato real. Use só número de teste Meta e dados fictícios.',expected:'Somente após validação real: menu e respostas chegam pelo WhatsApp de teste, o link abre a página DEMO, sem transações ou contatos reais. Agora não há evidência de envio real, então não pode marcar Passou.',readiness:'BLOQUEADO: conexão real WhatsApp/Meta e webhook não comprovadas; 27/27 somente na simulação.'}
  ];
  const cases=practiceCases;
+ const visibleTestLabel=item=>item.suite==='pratica'?'Teste '+(Number(item.id.slice(1))-89):item.id;
+ const visibleTestName=item=>item.suite==='pratica'?item.name.replace(/^\d+\.\s*/, ''):item.name;
 
  function esc(value){
   return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -666,7 +668,7 @@
   if(activeFilters.status!=='all'&&st!==activeFilters.status)return false;
   if(activeFilters.query){
    const q=activeFilters.query.toLowerCase();
-   const hay=[item.id,item.section,item.name,item.where,item.data,item.expected,item.env||'',item.precondition||'',item.readiness||''].join(' ').toLowerCase();
+   const hay=[visibleTestLabel(item),item.section,visibleTestName(item),item.where,item.data,item.expected,item.env||'',item.precondition||'',item.readiness||''].join(' ').toLowerCase();
    if(!hay.includes(q))return false;
   }
   return true;
@@ -700,14 +702,14 @@
 
   return '<details class="test-case" id="'+item.id.toLowerCase()+'" data-suite="'+item.suite+'" data-gate="'+item.gate+'">'+
    '<summary>'+
-    '<span class="test-case-title"><strong>'+esc(item.id)+'</strong><span>'+esc(item.name)+'</span>'+gateBadge+'</span>'+
+    '<span class="test-case-title"><strong>'+esc(visibleTestLabel(item))+'</strong><span>'+esc(visibleTestName(item))+'</span>'+gateBadge+'</span>'+
     '<span class="test-case-state" data-state-for="'+esc(item.id)+'" data-status="'+esc(status)+'">'+esc(statuses[status])+'</span>'+
    '</summary>'+
    '<div class="test-case-body">'+
     '<dl>'+detailsRows.join('')+'</dl>'+
     lockNote+
     '<div class="test-case-controls">'+
-     '<label>Resultado<select data-test-status="'+esc(item.id)+'" aria-label="Resultado '+esc(item.id)+'">'+options+'</select></label>'+
+     '<label>Resultado<select data-test-status="'+esc(item.id)+'" aria-label="Resultado '+esc(visibleTestLabel(item))+'">'+options+'</select></label>'+
      '<label>Evidência e observações<textarea data-test-note="'+esc(item.id)+'" rows="2" maxlength="1500" placeholder="Registre status observado, passos de reprodução ou evidência da sessão.">'+(esc(note))+'</textarea></label>'+
     '</div>'+
    '</div>'+
@@ -763,7 +765,7 @@
      '<option value="passed"'+(activeFilters.status==='passed'?' selected':'')+'>Passou</option>'+
      '<option value="failed"'+(activeFilters.status==='failed'?' selected':'')+'>Falhou</option>'+
      '<option value="blocked"'+(activeFilters.status==='blocked'?' selected':'')+'>Pendente / bloqueado</option></select></label>'+
-     '<label>Buscar etapa<input id="test-filter-query" type="search" value="'+esc(activeFilters.query)+'" placeholder="Ex.: FIC9A91, agendamento, WhatsApp"></label></div>'+
+     '<label>Buscar etapa<input id="test-filter-query" type="search" value="'+esc(activeFilters.query)+'" placeholder="Ex.: Teste 1, FIC9A91, WhatsApp"></label></div>'+
    '<div id="test-suite-sections"></div>'+
    '<p class="test-suite-foot">Marque Passou somente depois de observar o resultado. Não executado e Pendente / bloqueado não contam como aprovação.</p>'+
   '</section>';
@@ -785,14 +787,14 @@
    '- Resumo: '+s.passed+' passou · '+s.failed+' falhou · '+s.untested+' não executado(s) · '+s.blocked+' pendente(s)/bloqueado(s) (total '+s.total+' etapas manuais)',
    '- Aviso: relatório gerado neste navegador, contendo as observações digitadas; não inclua dados pessoais, credenciais, caminhos internos ou endpoints.',
    '',
-   '| ID | Bloco | Origem | Status | Evidência |',
+   '| Teste | Bloco | Origem | Status | Evidência |',
    '|---|---|---|---|---|'
   ];
   cases.forEach(item=>{
   const st=statuses[statusOf(item,data)];
    const originLabel=item.suite==='pratica'?(item.gate==='pendente'?'WhatsApp real bloqueado':'Prática manual DEMO'):item.suite==='demo'?'DEMO':(item.gate==='pendente'?'Pendente/bloqueado':'Homologação');
    const note=String(data[item.id]?.note||'').replace(/[\r\n]+/g,' ').replace(/\|/g,'/').trim()||'—';
-   lines.push('| '+item.id+' | '+item.section+' | '+originLabel+' | '+st+' | '+note+' |');
+   lines.push('| '+visibleTestLabel(item)+' | '+item.section+' | '+originLabel+' | '+st+' | '+note+' |');
   });
   const blob=new Blob([lines.join('\n')+'\n'],{type:'text/markdown;charset=utf-8'});
   const url=URL.createObjectURL(blob);
