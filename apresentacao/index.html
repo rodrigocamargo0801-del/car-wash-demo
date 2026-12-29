@@ -39,7 +39,8 @@
     a { color: inherit; }
     button { font: inherit; cursor: pointer; }
     :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
-    .site-header :focus-visible, .hero :focus-visible, .cta-box :focus-visible, .site-footer :focus-visible { outline-color: var(--cyan); }
+    .site-header :focus-visible, .cta-box :focus-visible, .site-footer :focus-visible { outline-color: var(--cyan); }
+    .hero :focus-visible { outline-color: var(--brand); }
     .wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
     .skip {
       position: fixed; left: 16px; top: -80px; z-index: 60;
@@ -105,9 +106,8 @@
     /* Hero */
     .hero {
       position: relative; overflow: hidden;
-      background: radial-gradient(circle at 82% 20%, rgba(43, 196, 255, .26), transparent 36%),
-                  linear-gradient(122deg, #071c35 0%, #0d3464 56%, #075bd8 135%);
-      color: var(--white);
+      background: linear-gradient(135deg, #ffffff 0%, #f7fbff 58%, #eaf3ff 100%);
+      color: var(--ink);
       padding: 66px 0 70px;
     }
     .hero-grid {
@@ -116,8 +116,8 @@
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 7px 14px; border-radius: 999px;
-      background: rgba(43, 196, 255, .14); border: 1px solid rgba(43, 196, 255, .36);
-      color: #8ee2ff; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      background: var(--pale); border: 1px solid #b9d4f5;
+      color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
       margin-bottom: 18px;
     }
     .hero h1 {
@@ -125,7 +125,7 @@
       line-height: 1.04; letter-spacing: -.045em; font-weight: 850;
     }
     .hero-lead {
-      margin: 22px 0 0; max-width: 560px; color: #d1e5fb; font-size: 1.1rem;
+      margin: 22px 0 0; max-width: 560px; color: var(--muted); font-size: 1.1rem;
     }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
     .btn {
@@ -137,8 +137,8 @@
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: var(--cyan); color: var(--navy); }
     .btn-primary:hover { background: #60d5ff; }
-    .btn-outline { border-color: rgba(255, 255, 255, .38); color: var(--white); background: rgba(255, 255, 255, .06); }
-    .btn-outline:hover { background: rgba(255, 255, 255, .14); }
+    .btn-outline { border-color: #9dbce3; color: var(--brand); background: var(--white); }
+    .btn-outline:hover { background: var(--pale); }
     .btn-blue { background: var(--brand); color: var(--white); }
     .btn-blue:hover { background: var(--brand-hover); }
     .btn-soft { background: var(--pale); color: var(--brand); border-color: var(--line); }
@@ -146,16 +146,16 @@
 
     .hero-trust {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-      margin-top: 34px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, .14);
+      margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line);
     }
-    .hero-trust div { font-size: 13px; color: #bfd9f4; }
-    .hero-trust strong { display: block; color: var(--white); font-size: 1.25rem; letter-spacing: -.02em; }
+    .hero-trust div { font-size: 13px; color: var(--muted); }
+    .hero-trust strong { display: block; color: var(--ink); font-size: 1.25rem; letter-spacing: -.02em; }
 
     .hero-frame {
       margin: 0; position: relative;
       border-radius: 24px; padding: 12px;
-      background: rgba(255, 255, 255, .1);
-      border: 1px solid rgba(255, 255, 255, .24);
+      background: var(--white);
+      border: 1px solid var(--line);
       box-shadow: var(--shadow-lg);
     }
     .hero-frame img {
@@ -163,11 +163,11 @@
     }
     .hero-frame figcaption {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 13px 10px 4px; font-size: 13px; color: #d5eaff;
+      padding: 13px 10px 4px; font-size: 13px; color: var(--muted);
     }
     .canva-badge {
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: rgba(43, 196, 255, .18); color: #9ce6ff; white-space: nowrap;
+      background: rgba(43, 196, 255, .18); color: var(--brand); white-space: nowrap;
     }
 
     /* Sections */
@@ -260,8 +260,8 @@
     .mini-box strong { display: block; margin-bottom: 4px; color: var(--ink); }
     .mini-box span { font-size: .9rem; color: var(--muted); }
 
-    /* Fluxo de atendimento e áreas de apoio */
-    .areas-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    /* 10 Areas */
+    .areas-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
     .area-card {
       background: var(--white); border: 1px solid var(--line); border-radius: 16px;
       padding: 20px; box-shadow: var(--shadow-sm);
@@ -274,8 +274,8 @@
     .area-card h3 { margin: 0 0 6px; font-size: 1rem; }
     .area-card p { margin: 0; font-size: .88rem; color: var(--muted); line-height: 1.48; }
 
-    /* Áreas fora do fluxo numerado */
-    .steps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+    /* 6-step flow */
+    .steps-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
     .step-card {
       background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px 16px;
     }
@@ -332,12 +332,20 @@
       border: 1px solid var(--line); background: var(--ice); color: var(--ink); font-weight: 800;
     }
     .lightbox-body { padding: 18px 22px 22px; overflow: auto; max-height: calc(92vh - 78px); }
-    .lightbox-body img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+    .lightbox-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+    .lightbox-controls button { min-height:44px; min-width:44px; padding:8px 12px; border:1px solid #9dbce3; border-radius:10px; background:var(--white); color:var(--brand); font-weight:800; }
+    .lightbox-controls button:hover { background:var(--pale); }
+    .lightbox-controls button[aria-disabled="true"] { background:var(--ice); color:var(--muted); cursor:not-allowed; }
+    .lightbox-controls output { color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; }
+    .lightbox-viewport { max-width:100%; min-width:0; max-height:min(58dvh,620px); overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:12px; background:var(--ice); touch-action:pan-x pan-y pinch-zoom; }
+    .lightbox-viewport img { width:var(--image-zoom,100%); max-width:none; height:auto; border:0; border-radius:0; }
+    .lightbox-help { font-size:.82rem; color:var(--muted); margin:0 0 10px; }
+    @media(max-width:520px) { .lightbox-head { padding:12px 14px; gap:10px; } .lightbox-body { padding:12px 14px 16px; } .lightbox-controls { gap:6px; } .lightbox-controls button { padding:6px 10px; } }
     .lightbox-body p { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
 
     @media (max-width: 1080px) {
       .areas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .screen-stage { grid-template-columns: 1fr; }
     }
     @media (max-width: 1020px) {
@@ -364,15 +372,15 @@
     /* Simple visitor pathways and visual steps */
     .choice-title { font-size: 1.05rem; font-weight: 800; margin: 24px 0 10px; }
     .role-choices { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:0; }
-    .role-choice { min-width:0;display:flex;flex-direction:column;gap:4px;min-height:100px;padding:16px;border:1px solid rgba(255,255,255,.38);border-radius:16px;text-decoration:none;background:rgba(255,255,255,.08);color:#fff; }
-    .role-choice:hover { background:rgba(255,255,255,.16); }
+    .role-choice { min-width:0;display:flex;flex-direction:column;gap:4px;min-height:100px;padding:16px;border:1px solid #9dbce3;border-radius:16px;text-decoration:none;background:var(--white);color:var(--ink); }
+    .role-choice:hover { background:var(--pale); }
     .role-owner { background:var(--cyan);color:var(--navy);border-color:var(--cyan); }
     .role-owner:hover { background:#60d5ff; }
     .role-choice .role-label {font-size:.7rem;font-weight:800;letter-spacing:.045em;}
     .role-choice strong {font-size:1.03rem;line-height:1.3;}
     .role-choice small {font-size:.82rem;line-height:1.35;}
-    .hero-demo-note {max-width:560px;color:#d1e5fb;font-size:.9rem;margin:18px 0 0;}
-    .hero-demo-note a {color:#fff;text-underline-offset:3px;}
+    .hero-demo-note {max-width:560px;color:var(--muted);font-size:.9rem;margin:18px 0 0;}
+    .hero-demo-note a {color:var(--brand);text-underline-offset:3px;}
     .simple-flow {list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
     .simple-flow li {display:grid;align-content:start;gap:8px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:var(--shadow-sm);}
     .simple-flow strong {font-size:1.16rem;color:var(--ink);}
@@ -389,7 +397,7 @@
   <header class="site-header">
     <div class="wrap nav-bar">
       <a class="brand" href="#topo" aria-label="Car Wash, voltar ao topo">
-        <img src="../atalho/assets/carwash-logo11-approved.png" alt="Logotipo Car Wash">
+        <img src="assets/carwash-logo11-approved.png" alt="Logotipo Car Wash">
         <span>Car Wash<small>Gestão inteligente · DEMO</small></span>
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
@@ -397,8 +405,8 @@
         <a href="#telas">Veja as telas</a>
         <a href="#areas">Recursos</a>
         <a href="#transparencia">Sobre a DEMO</a>
-        <a href="../agendamento/">Agendar</a>
-        <a class="nav-cta" href="../atalho/lavia.html">Painel do dono</a>
+        <a href="https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/">Agendar</a>
+        <a class="nav-cta" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Painel do dono</a>
       </nav>
       <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
     </div>
@@ -408,8 +416,8 @@
         <a href="#telas">Veja as telas</a>
         <a href="#areas">Recursos</a>
         <a href="#transparencia">Sobre a DEMO</a>
-        <a class="primary-mobile" href="../atalho/lavia.html">Sou dono: abrir painel</a>
-        <a href="../agendamento/">Sou cliente: simular agendamento</a>
+        <a class="primary-mobile" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Sou dono: abrir painel</a>
+        <a href="https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/">Sou cliente: simular agendamento</a>
       </nav>
     </div>
   </header>
@@ -423,10 +431,10 @@
           <p class="hero-lead">Com o Car Wash, o cliente escolhe um horário pelo celular e você acompanha os carros, os serviços e o caixa em um só painel.</p>
           <p class="choice-title">O que você quer fazer?</p>
           <div class="hero-actions role-choices">
-            <a class="role-choice role-owner" href="../atalho/lavia.html"><span class="role-label">SOU DONO DE LAVA-RÁPIDO</span><strong>Conhecer o painel <span aria-hidden="true">›</span></strong><small>Agenda, atendimento e caixa</small></a>
-            <a class="role-choice role-client" href="../agendamento/"><span class="role-label">SOU CLIENTE</span><strong>Simular agendamento <span aria-hidden="true">›</span></strong><small>Escolher serviço e horário</small></a>
+            <a class="role-choice role-owner" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built"><span class="role-label">SOU DONO DE LAVA-RÁPIDO</span><strong>Conhecer o painel <span aria-hidden="true">›</span></strong><small>Agenda, atendimento e caixa</small></a>
+            <a class="role-choice role-client" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/"><span class="role-label">SOU CLIENTE</span><strong>Simular agendamento <span aria-hidden="true">›</span></strong><small>Escolher serviço e horário</small></a>
           </div>
-          <p class="hero-demo-note"><strong>É uma demonstração:</strong> use apenas dados fictícios. Não há cobrança nem sincronização entre aparelhos. <a href="#transparencia">Saiba mais.</a></p>
+          <p class="hero-demo-note"><strong>Prévia privada para revisão:</strong> use apenas dados fictícios. A DEMO pública continua preservada, sem cobrança nem sincronização entre aparelhos. <a href="#transparencia">Saiba mais.</a></p>
         </div>
 
         <figure class="hero-frame">
@@ -467,7 +475,7 @@
                 <li>Pátio e boxes acompanhados etapa por etapa: Aguardando, Lavagem, Acabamento, Qualidade, Pronto e Entregue.</li>
                 <li>Financeiro separado por PIX, cartão, dinheiro, despesas e conferência de caixa, com exportação de relatórios para planilha nos Indicadores.</li>
               </ul>
-              <a class="btn btn-blue" href="../atalho/lavia.html">Explorar Painel do Dono</a>
+              <a class="btn btn-blue" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Explorar Painel do Dono</a>
             </div>
           </article>
 
@@ -484,7 +492,7 @@
                 <li>Consulta apenas datas e horários disponíveis, evitando conflito de atendimento.</li>
                 <li>Confirmação imediata na tela e botão <strong>Tentar novamente</strong> caso ocorra instabilidade ao consultar horários.</li>
               </ul>
-              <a class="btn btn-soft" href="../agendamento/">Simular Agendamento</a>
+              <a class="btn btn-soft" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/">Simular Agendamento</a>
             </div>
           </article>
         </div>
@@ -500,33 +508,33 @@
         </div>
 
         <div class="tabs-bar" role="tablist" aria-label="Telas reais do Car Wash">
-          <button type="button" class="tab-btn" role="tab" id="tab-inicio" aria-selected="true" aria-controls="panel-inicio">Início</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-patio" aria-selected="false" aria-controls="panel-patio" tabindex="-1">Pátio e Boxes</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-ocr" aria-selected="false" aria-controls="panel-ocr" tabindex="-1">Leitura local de placa</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-indicadores" aria-selected="false" aria-controls="panel-indicadores" tabindex="-1">Resumos e relatórios</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-agendamento" aria-selected="false" aria-controls="panel-agendamento" tabindex="-1">Agendamento do Cliente</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-inicio" aria-selected="true" aria-controls="panel-inicio">1. Início</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-patio" aria-selected="false" aria-controls="panel-patio" tabindex="-1">2. Pátio e Boxes</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-ocr" aria-selected="false" aria-controls="panel-ocr" tabindex="-1">3. Leitura local de placa</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-indicadores" aria-selected="false" aria-controls="panel-indicadores" tabindex="-1">4. Resumos e relatórios</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-agendamento" aria-selected="false" aria-controls="panel-agendamento" tabindex="-1">5. Agendamento do Cliente</button>
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-inicio" aria-labelledby="tab-inicio">
-          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-01-inicio.png?v=c79d8d8a" data-zoom-title="Painel do Dono — Tela Início" data-zoom-desc="Resumo diário com agendamentos, carros em andamento, prontos para retirada e recebimentos registrados; botão Receber veículo em destaque. Dados fictícios.">
-            <img src="assets/tela-01-inicio.png?v=c79d8d8a" alt="Captura da tela inicial do Car Wash com quatro indicadores fictícios do dia e ações principais">
+          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-01-inicio.png?v=c1d2f4f2" data-zoom-title="Painel do Dono — Tela Início" data-zoom-desc="Resumo diário com agendamentos, carros em andamento, prontos para retirada e recebimentos registrados; botão Receber veículo em destaque. Dados fictícios.">
+            <img src="assets/tela-01-inicio.png?v=c1d2f4f2" alt="Captura da tela inicial do Car Wash com quatro indicadores fictícios do dia e ações principais">
             <span class="zoom-pill">Ampliar tela</span>
           </button>
           <div class="screen-info">
             <h3>Tela inicial limpa, um foco por área</h3>
-            <p>Logo ao abrir, o dono encontra o resumo do dia, o botão <strong>＋ Receber veículo</strong> e oito atalhos numerados, do Cadastro aos Indicadores.</p>
+            <p>Logo ao abrir, o dono encontra o botão <strong>＋ Receber veículo</strong> e cartões objetivos para ir direto ao Pátio, Agenda, Ordens de Serviço, Indicadores, Financeiro ou Cadastros.</p>
             <ul class="screen-points">
-              <li>Menu lateral no computador. No celular: Início, Cadastro, Agenda, Receber e Mais.</li>
+              <li>Navegação lateral no desktop e barra inferior fixa de 5 itens no celular.</li>
               <li>Assistente de consultas e roteiro guiado integrados.</li>
-              <li>Aba <strong>Testes</strong> com 89 verificações: 35 da DEMO e 54 roteiros de homologação.</li>
+              <li>A DEMO pública atual possui somente <strong>7 testes visíveis</strong> no commit <code>e9ea4f14</code>; QA e homologação ficam separados desta apresentação.</li>
             </ul>
-            <a class="btn btn-blue" href="../atalho/lavia.html">Abrir Início na DEMO</a>
+            <a class="btn btn-blue" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Abrir Início na DEMO</a>
           </div>
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-patio" aria-labelledby="tab-patio" hidden>
-          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-02-patio.png?v=c6973bb6" data-zoom-title="Painel do Dono — Pátio e Boxes" data-zoom-desc="Acompanhamento dos veículos em operação, fila de espera e status de retirada em tempo real local.">
-            <img src="assets/tela-02-patio.png?v=c6973bb6" alt="Captura real da tela Pátio e Boxes do Car Wash" loading="lazy">
+          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-02-patio.png?v=a7cc1115" data-zoom-title="Painel do Dono — Pátio e Boxes" data-zoom-desc="Acompanhamento dos veículos em operação, fila de espera e status de retirada em tempo real local.">
+            <img src="assets/tela-02-patio.png?v=a7cc1115" alt="Captura real da tela Pátio e Boxes do Car Wash" loading="lazy">
             <span class="zoom-pill">Ampliar tela</span>
           </button>
           <div class="screen-info">
@@ -537,13 +545,13 @@
               <li>Acesso rápido à fila de atendimento e aos detalhes da Ordem de Serviço.</li>
               <li>Interface adaptada para uso rápido no celular dentro do pátio.</li>
             </ul>
-            <a class="btn btn-blue" href="../atalho/lavia.html">Abrir painel e escolher Pátio</a>
+            <a class="btn btn-blue" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Abrir painel e escolher Pátio</a>
           </div>
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-ocr" aria-labelledby="tab-ocr" hidden>
-          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-03-ocr-placa.png?v=2adcdd10" data-zoom-title="Leitura assistida de placa local (OCR)" data-zoom-desc="Leitura assistida local de placa fictícia ABC1D23, aguardando conferência manual. Nenhuma OS criada.">
-            <img src="assets/tela-03-ocr-placa.png?v=2adcdd10" alt="Captura real da leitura assistida local de placa detectando ABC1D23" loading="lazy">
+          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-03-ocr-placa.png?v=3f282f6d" data-zoom-title="Leitura assistida de placa local (OCR)" data-zoom-desc="Leitura assistida local de placa fictícia ABC1D23, aguardando conferência manual. Nenhuma OS criada.">
+            <img src="assets/tela-03-ocr-placa.png?v=3f282f6d" alt="Captura real da leitura assistida local de placa detectando ABC1D23" loading="lazy">
             <span class="zoom-pill">Ampliar tela</span>
           </button>
           <div class="screen-info">
@@ -554,13 +562,13 @@
               <li>Permite recorte manual da região da placa para fotos tiradas de longe.</li>
               <li>Digitação manual sempre disponível como alternativa imediata.</li>
             </ul>
-            <a class="btn btn-blue" href="../atalho/lavia.html">Abrir painel e testar leitura</a>
+            <a class="btn btn-blue" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Abrir painel e testar leitura</a>
           </div>
         </div>
 
         <div class="screen-stage" role="tabpanel" id="panel-indicadores" aria-labelledby="tab-indicadores" hidden>
-          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-04-indicadores.png?v=97a13228" data-zoom-title="Indicadores — Resumos gerenciais e exportação CSV" data-zoom-desc="Filtros por período e serviço, totais de faturamento e atendimentos, além de exportação CSV local.">
-            <img src="assets/tela-04-indicadores.png?v=97a13228" alt="Captura real da tela Indicadores do Car Wash" loading="lazy">
+          <button type="button" class="screen-shot-btn" data-zoom-src="assets/tela-04-indicadores.png?v=4a80fd86" data-zoom-title="Indicadores — Resumos gerenciais e exportação CSV" data-zoom-desc="Filtros por período e serviço, totais de faturamento e atendimentos, além de exportação CSV local.">
+            <img src="assets/tela-04-indicadores.png?v=4a80fd86" alt="Captura real da tela Indicadores do Car Wash" loading="lazy">
             <span class="zoom-pill">Ampliar tela</span>
           </button>
           <div class="screen-info">
@@ -571,7 +579,7 @@
               <li>Exportação dos registros filtrados em arquivo CSV local.</li>
               <li>Limites técnicos organizados de forma discreta para manter a leitura leve.</li>
             </ul>
-            <a class="btn btn-blue" href="../atalho/lavia.html">Abrir painel e escolher Indicadores</a>
+            <a class="btn btn-blue" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Abrir painel e escolher Indicadores</a>
           </div>
         </div>
 
@@ -588,7 +596,7 @@
               <li>Avisos claros de carregamento, erro recuperável e confirmação.</li>
               <li>Transparência total informando que se trata de reserva fictícia local.</li>
             </ul>
-            <a class="btn btn-blue" href="../agendamento/">Abrir Agendamento Online</a>
+            <a class="btn btn-blue" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/">Abrir Agendamento Online</a>
           </div>
         </div>
       </div>
@@ -629,23 +637,55 @@
     <section class="block soft-blue" id="areas" tabindex="-1">
       <div class="wrap">
         <div class="head">
-          <span class="kicker">Mapa do Painel do Dono</span>
-          <h2>O trabalho do dia em 8 etapas.</h2>
-          <p>O Início reúne o resumo diário e os atalhos. Os botões do painel seguem esta sequência para facilitar o treinamento da equipe.</p>
+          <span class="kicker">Mapa completo do aplicativo</span>
+          <h2>As 10 áreas do Painel do Dono.</h2>
+          <p>Cada assunto fica no seu lugar para facilitar o treinamento da equipe e acelerar o atendimento diário.</p>
         </div>
-        <div class="areas-grid" aria-label="Oito etapas do fluxo de atendimento">
-          <article class="area-card"><span class="area-num">01</span><h3>Cadastro de clientes e veículos</h3><p>Cadastre contatos e placas e consulte o histórico de visitas.</p></article>
-          <article class="area-card"><span class="area-num">02</span><h3>Agendamento</h3><p>Organize as reservas do dia e da semana, com conversão para atendimento.</p></article>
-          <article class="area-card"><span class="area-num">03</span><h3>Receber veículo</h3><p>Registre a chegada com placa conferida, dados do serviço e fotos.</p></article>
-          <article class="area-card"><span class="area-num">04</span><h3>Fila</h3><p>Organize a ordem de chegada, prioridades e estimativas do pátio.</p></article>
-          <article class="area-card"><span class="area-num">05</span><h3>Pátio e lavagem</h3><p>Acompanhe veículos e boxes pela lavagem, acabamento, qualidade e retirada.</p></article>
-          <article class="area-card"><span class="area-num">06</span><h3>Ordens de serviço e entrega</h3><p>Consulte os atendimentos, fotos, etapas e ocorrências e conclua a entrega conforme as conferências.</p></article>
-          <article class="area-card"><span class="area-num">07</span><h3>Financeiro</h3><p>Acompanhe recebimentos, despesas e conferência de caixa.</p></article>
-          <article class="area-card"><span class="area-num">08</span><h3>Indicadores</h3><p>Consulte resumos por período, filtre serviços e exporte CSV.</p></article>
+        <div class="areas-grid">
+          <article class="area-card"><span class="area-num">01</span><h3>Início</h3><p>Atalhos rápidos por área e botão de recebimento imediato.</p></article>
+          <article class="area-card"><span class="area-num">02</span><h3>Pátio e Boxes</h3><p>Veículos ativos, aguardando início e prontos para retirada.</p></article>
+          <article class="area-card"><span class="area-num">03</span><h3>Agenda</h3><p>Reservas do dia e da semana, com conversão para atendimento.</p></article>
+          <article class="area-card"><span class="area-num">04</span><h3>Fila</h3><p>Ordem de chegada, prioridades e estimativas do pátio.</p></article>
+          <article class="area-card"><span class="area-num">05</span><h3>Ordens de Serviço</h3><p>Ciclo completo com fotos, etapas, ocorrências e entrega.</p></article>
+          <article class="area-card"><span class="area-num">06</span><h3>Clientes e Veículos</h3><p>Cadastro de contatos, placas e histórico de visitas.</p></article>
+          <article class="area-card"><span class="area-num">07</span><h3>Financeiro</h3><p>PIX, cartão, dinheiro, despesas pagas e conferência de caixa.</p></article>
+          <article class="area-card"><span class="area-num">08</span><h3>Indicadores</h3><p>Resumos gerenciais por período, filtros e exportação CSV.</p></article>
+          <article class="area-card"><span class="area-num">09</span><h3>Serviços Adicionais</h3><p>Catálogo de extras e sugestões para elevar o ticket médio.</p></article>
+          <article class="area-card"><span class="area-num">10</span><h3>Configurações e Testes</h3><p>Ajustes da unidade, catálogo de serviços e acesso aos 7 testes atuais da DEMO; homologação separada.</p></article>
         </div>
-        <div class="steps-grid" aria-label="Áreas fora do fluxo numerado">
-          <article class="step-card"><span>FORA DA SEQUÊNCIA</span><h3>Apoio</h3><p>Serviços adicionais, diagnóstico local e recebimento da reserva de ensaio.</p></article>
-          <article class="step-card"><span>FORA DA SEQUÊNCIA</span><h3>Administração</h3><p>Configurações da unidade, catálogo de serviços e aba Testes com 89 roteiros, incluindo homologação separada.</p></article>
+      </div>
+    </section>
+
+    <section class="block soft-blue" id="qa-status" tabindex="-1">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Transparência de entrega</span>
+          <h2>O que é DEMO, o que é QA e o que ainda não está ligado.</h2>
+          <p>Esta prévia apresenta o produto sem transformar evidência de teste em promessa comercial.</p>
+        </div>
+        <div class="areas-grid">
+          <article class="area-card"><span class="area-num">QA</span><h3>Resultados isolados</h3><p>Agenda: 45/45 no reteste QA PostgreSQL. WhatsApp HTTP assinado até PostgreSQL: 13/13. Segurança e revogação de pagamentos PostgreSQL: 26/26.</p></article>
+          <article class="area-card"><span class="area-num">100</span><h3>Multiempresa fictícia</h3><p>100 empresas sintéticas isoladas foram usadas em QA. Isso não é prova de capacidade comercial, escala ou produção.</p></article>
+          <article class="area-card"><span class="area-num">OS</span><h3>Lavagem separada da plataforma</h3><p>O recebimento da lavagem e sua Ordem de Serviço ficam separados da mensalidade da plataforma. Valores nesta DEMO são ilustrativos.</p></article>
+          <article class="area-card"><span class="area-num">—</span><h3>Integrações ainda bloqueadas</h3><p>Opção 4 WhatsApp permanece bloqueada. Cadastro Meta, verificação empresarial/App Review e Mercado Pago oficial ainda estão pendentes.</p></article>
+        </div>
+        <aside class="honest-box" aria-label="Limites desta prévia privada"><strong>Limite desta prévia:</strong> DEMO e QA não equivalem a produção. Não anunciar WhatsApp ou pagamentos reais, não inserir credenciais e não usar dados pessoais. Aion deve revisar esta cópia antes de qualquer publicação.</aside>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Fluxo contínuo</span>
+          <h2>Do primeiro clique ao caixa conferido em 6 etapas.</h2>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span>ETAPA 01</span><h3>Agendamento</h3><p>Cliente escolhe serviço, data e horário livre.</p></article>
+          <article class="step-card"><span>ETAPA 02</span><h3>Recebimento</h3><p>Entrada com placa, leitura assistida e fotos.</p></article>
+          <article class="step-card"><span>ETAPA 03</span><h3>Fila e Boxes</h3><p>Organização visual de quem entra primeiro.</p></article>
+          <article class="step-card"><span>ETAPA 04</span><h3>Lavagem</h3><p>Execução e acabamento acompanhados na ordem de serviço.</p></article>
+          <article class="step-card"><span>ETAPA 05</span><h3>Qualidade</h3><p>Conferência final antes de liberar o carro.</p></article>
+          <article class="step-card"><span>ETAPA 06</span><h3>Caixa e Resumos</h3><p>Fechamento diário e indicadores do período.</p></article>
         </div>
       </div>
     </section>
@@ -658,8 +698,8 @@
             <p>Teste o recebimento de veículos com leitura local de placa no Painel do Dono ou faça uma reserva demonstrativa na página de Agendamento.</p>
           </div>
           <div class="cta-actions">
-            <a class="btn btn-primary" href="../atalho/lavia.html">Abrir Painel do Dono</a>
-            <a class="btn btn-outline" href="../agendamento/">Abrir Agendamento</a>
+            <a class="btn btn-primary" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Abrir Painel do Dono</a>
+            <a class="btn btn-outline" href="https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/">Abrir Agendamento</a>
           </div>
         </div>
 
@@ -671,7 +711,7 @@
           <details><summary>Os dados do teste ficam armazenados?</summary><p>Somente neste navegador. Use informações fictícias. Não inclua dados de clientes reais.</p></details>
         </section>
         <aside class="honest-box" aria-label="Aviso de transparência sobre a versão DEMO">
-          <strong>Transparência sobre esta versão DEMO:</strong> todo o funcionamento desta demonstração acontece localmente no seu navegador com dados fictícios. Não há backend remoto, sincronização entre aparelhos, cobrança real, envio automático de WhatsApp ou integração real com Instagram. Há um protótipo de servidor e banco de dados em homologação separada, ainda sem integração completa com esta DEMO pública. Autenticação real, pagamentos e demais integrações autorizadas serão validados antes da produção.
+          <strong>Transparência sobre esta versão DEMO:</strong> todo o funcionamento desta demonstração acontece localmente no seu navegador com dados fictícios. Não há backend remoto, sincronização entre aparelhos, cobrança real, envio automático de WhatsApp ou integração real com Instagram. A página pública continua no commit <code>e9ea4f14</code> e possui somente 7 testes atuais. QA, produção, WhatsApp e Mercado Pago oficial são etapas separadas e ainda não habilitadas.
         </aside>
       </div>
     </section>
@@ -685,8 +725,8 @@
       </div>
       <div class="footer-links">
         <a href="#topo">Topo</a>
-        <a href="../atalho/lavia.html">Painel do Dono</a>
-        <a href="../agendamento/">Agendamento</a>
+        <a href="https://rodrigocamargo0801-del.github.io/car-wash-demo/atalho/lavia.html?v=e9ea4f14-built">Painel do Dono</a>
+        <a href="https://rodrigocamargo0801-del.github.io/car-wash-demo/agendamento/">Agendamento</a>
       </div>
     </div>
   </footer>
@@ -697,7 +737,16 @@
       <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fechar visualização">✕</button>
     </div>
     <div class="lightbox-body">
-      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-controls" role="group" aria-label="Controles de ampliação">
+        <button type="button" id="zoom-out" aria-label="Reduzir ampliação" aria-controls="lightbox-viewport" aria-disabled="true">−</button>
+        <button type="button" id="zoom-in" aria-label="Aumentar ampliação" aria-controls="lightbox-viewport" aria-disabled="false">+</button>
+        <button type="button" id="zoom-fit" aria-label="Ajustar imagem à janela" aria-controls="lightbox-viewport" aria-disabled="true">Ajustar</button>
+        <output id="zoom-level" role="status" aria-live="polite" aria-atomic="true">100%</output>
+      </div>
+      <p id="zoom-help" class="lightbox-help">Use + ou − para ampliar ou reduzir. Deslize a imagem ou use as setas com a área de imagem em foco.</p>
+      <div id="lightbox-viewport" class="lightbox-viewport" role="region" aria-label="Imagem ampliável" aria-describedby="zoom-help" tabindex="0">
+        <img id="lightbox-img" src="" alt="">
+      </div>
       <p id="lightbox-desc"></p>
     </div>
   </dialog>
@@ -763,7 +812,29 @@
       const lbTitle = document.querySelector('#lightbox-title');
       const lbDesc = document.querySelector('#lightbox-desc');
       const lbClose = document.querySelector('#lightbox-close');
+      const viewport = document.querySelector('#lightbox-viewport');
+      const zoomIn = document.querySelector('#zoom-in');
+      const zoomOut = document.querySelector('#zoom-out');
+      const zoomFit = document.querySelector('#zoom-fit');
+      const zoomLevel = document.querySelector('#zoom-level');
+      const zoomSteps = [100, 150, 200, 300, 400, 500, 600];
+      let zoomIndex = 0;
       let lastTrigger = null;
+      const setZoom = (index, resetScroll = false) => {
+        if (!viewport || !zoomLevel || !zoomIn || !zoomOut || !zoomFit) return;
+        const next = Math.max(0, Math.min(zoomSteps.length - 1, index));
+        zoomIndex = next;
+        const percent = zoomSteps[next];
+        viewport.style.setProperty('--image-zoom', percent + '%');
+        zoomLevel.textContent = percent + '%';
+        zoomOut.setAttribute('aria-disabled', next === 0 ? 'true' : 'false');
+        zoomFit.setAttribute('aria-disabled', next === 0 ? 'true' : 'false');
+        zoomIn.setAttribute('aria-disabled', next === zoomSteps.length - 1 ? 'true' : 'false');
+        if (resetScroll || next === 0) { viewport.scrollLeft = 0; viewport.scrollTop = 0; }
+      };
+      zoomIn?.addEventListener('click', () => { if (zoomIndex < zoomSteps.length - 1) setZoom(zoomIndex + 1); });
+      zoomOut?.addEventListener('click', () => { if (zoomIndex > 0) setZoom(zoomIndex - 1); });
+      zoomFit?.addEventListener('click', () => setZoom(0, true));
 
       document.querySelectorAll('[data-zoom-src]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -772,6 +843,7 @@
           lbImg.alt = btn.dataset.zoomTitle || 'Tela ampliada';
           lbTitle.textContent = btn.dataset.zoomTitle || 'Tela ampliada';
           lbDesc.textContent = btn.dataset.zoomDesc || '';
+          setZoom(0, true);
           dialog.showModal();
           lbClose.focus();
         });
@@ -780,11 +852,14 @@
         if (dialog.open) dialog.close();
       };
       lbClose?.addEventListener('click', closeDialog);
+      dialog?.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
       dialog?.addEventListener('click', e => {
         if (e.target === dialog) closeDialog();
       });
       dialog?.addEventListener('close', () => {
+        setZoom(0, true);
         if (lastTrigger) lastTrigger.focus();
+        lastTrigger = null;
       });
     })();
   </script>
