@@ -384,7 +384,9 @@ const previewIncidentsMode=new URLSearchParams(globalThis.location?.search||'').
 const previewReturnsMode=new URLSearchParams(globalThis.location?.search||'').get('dados')==='retornos';
 const previewExamplesMode=new URLSearchParams(globalThis.location?.search||'').get('dados')==='etapas';
 const previewScenarioMode=new URLSearchParams(globalThis.location?.search||'').get('dados')!=='anteriores';
-const demoKey=previewFlowMode?'car-wash-e2e-flow-20261029':previewIncidentsMode?'car-wash-incident-examples-20261029':previewReturnsMode?'car-wash-return-examples-20261025':previewExamplesMode?'car-wash-stage-examples-20261023':previewScenarioMode?'lavia-private-preview-scenario-20261017':'lavia-private-preview-consultation-20261016';
+// Opt-in fresh example namespace; never merges with the existing scenario.
+const previewCompleteSeedMode=new URLSearchParams(globalThis.location?.search||'').get('dados')==='exemplos-completos-20261231';
+const demoKey=previewCompleteSeedMode?'car-wash-complete-examples-20261231':previewFlowMode?'car-wash-e2e-flow-20261029':previewIncidentsMode?'car-wash-incident-examples-20261029':previewReturnsMode?'car-wash-return-examples-20261025':previewExamplesMode?'car-wash-stage-examples-20261023':previewScenarioMode?'lavia-private-preview-scenario-20261017':'lavia-private-preview-consultation-20261016';
 let demoConfig=structuredClone(unitConfig);
 try{if(!persistentAgendaMode)demoConfig=JSON.parse(localStorage.getItem(demoKey+'-config'))||demoConfig}catch(e){}
 const now=new Date().toISOString();
@@ -2080,7 +2082,7 @@ function demoContactsApi(path,data,demoWriteToken){
  throw Error('Rota de contatos desconhecida.');
 }
 </script><script>/* Um documento local para gravar OS e agenda juntas. Chaves antigas são preservadas. */
-const demoStateKey=previewFlowMode?'car-wash-e2e-flow-state-20261029':previewIncidentsMode?'car-wash-incident-examples-state-20261029':previewReturnsMode?'car-wash-return-examples-state-20261025':previewExamplesMode?'car-wash-stage-examples-state-20261023':previewScenarioMode?'lavia-private-preview-scenario-state-20261017':'lavia-private-preview-consultation-state-20261016';
+const demoStateKey=previewCompleteSeedMode?'car-wash-complete-examples-state-20261231':previewFlowMode?'car-wash-e2e-flow-state-20261029':previewIncidentsMode?'car-wash-incident-examples-state-20261029':previewReturnsMode?'car-wash-return-examples-state-20261025':previewExamplesMode?'car-wash-stage-examples-state-20261023':previewScenarioMode?'lavia-private-preview-scenario-state-20261017':'lavia-private-preview-consultation-state-20261016';
 let demoStateRevision=0;
 let demoOrderRequests=[];
 function readDemoState(){
@@ -2203,7 +2205,25 @@ function buildPreviewScenario(){
  ];
  const expenses=[{id:'scenario-expense-1',day,description:'Produtos de limpeza · exemplo',category:'produtos',amount:3000,method:'pix',notes:'Despesa fictícia',created:at('10:30'),status:'active',revision:0,void_reason:null,void_at:null},{id:'scenario-expense-2',day,description:'Material de apoio · exemplo',category:'outros',amount:2000,method:'dinheiro',notes:'Despesa fictícia',created:at('14:00'),status:'active',revision:0,void_reason:null,void_at:null}];
  const movements=[{id:'scenario-movement-1',day,kind:'supply',amount:10000,reason:'Troco inicial fictício',created:at('08:00'),status:'active',revision:0,void_reason:null,void_at:null},{id:'scenario-movement-2',day,kind:'withdrawal',amount:2000,reason:'Sangria fictícia',created:at('14:30'),status:'active',revision:0,void_reason:null,void_at:null}];
- return {version:1,revision:0,config:{...demoConfig,unit_name:'Unidade exemplo · demonstração'},orders,contacts:seedContacts,cash:{expenses,movements,closings:[]},schedule:{config:{...demoSchedule.config,weekdays:[0,1,2,3,4,5,6]},appointments,config_history:[]},order_requests:[]};
+ // Fully fictitious payable examples: obligations do not deduct from cash. Only the prior-day
+ // externally recorded payment has a linked expense, exactly once. Never seed a saved state.
+ const payableExample=(suffix,description,supplier,amount,due_day,category)=>{
+  const clean={description,supplier,amount,due_day,notes:'EXEMPLO FICTÍCIO · não é cobrança real.',category};
+  const created=at('08:00',previous);
+  return {...clean,id:'payable-scenario-'+suffix,created,status:'due',revision:0,expense_id:null,settled_day:null,settled_method:null,void_reason:null,request_hash:JSON.stringify(clean),events:[{at:created,action:'Obrigação criada · exemplo fictício'}]};
+ };
+ const payables=[
+  payableExample('overdue','Produtos de limpeza · exemplo','Fornecedor fictício A',6800,previous,'produtos'),
+  payableExample('today','Água e energia · exemplo','Fornecedor fictício B',9500,day,'agua_energia'),
+  payableExample('future','Manutenção preventiva · exemplo','Fornecedor fictício C',12000,shiftDay(day,3),'manutencao'),
+  payableExample('paid','Material de apoio · baixa ilustrativa','Fornecedor fictício D',2500,previous,'outros')
+ ];
+ const paid=payables[3],paidAt=at('10:00',previous),settledMethod='pix';
+ const expenseData={day:previous,description:paid.description,category:paid.category,amount:paid.amount,method:settledMethod,notes:[paid.supplier,paid.notes].join(' · ')};
+ expenses.push({...expenseData,id:'expense-'+paid.id,payable_id:paid.id,created:paidAt,status:'active',revision:0,void_reason:null,void_at:null,request_hash:JSON.stringify(expenseData)});
+ Object.assign(paid,{status:'paid',revision:1,expense_id:'expense-'+paid.id,settled_day:previous,settled_method:settledMethod,settle_hash:JSON.stringify({day:previous,method:settledMethod,receipt:null})});
+ paid.events.push({at:paidAt,action:'Pagamento externo registrado · exemplo fictício',day:previous,method:settledMethod});
+ return {version:1,revision:0,config:{...demoConfig,unit_name:'Unidade exemplo · demonstração'},orders,contacts:seedContacts,cash:{expenses,movements,closings:[],payables},schedule:{config:{...demoSchedule.config,weekdays:[0,1,2,3,4,5,6]},appointments,config_history:[]},order_requests:[]};
 }
 
 // Optional isolated examples: pure construction, never merge or reset saved records.

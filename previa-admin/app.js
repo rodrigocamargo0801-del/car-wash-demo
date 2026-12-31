@@ -34,11 +34,11 @@
 
 (() => {
  const editors=[...document.querySelectorAll('[data-editor]')];
- const types=['Exemplo geral','Exemplo de acompanhamento','Exemplo de revisão'];
  const stages=['Em revisão','Concluído','Pendente'];
- const state=new Map(editors.map(el=>[el.dataset.editor,{
-   next:2,records:[{id:1,type:types[0],status:stages[0],archived:false}],pending:null
- }]));
+ const state=new Map(editors.map(el=>{
+   const types=[...el.querySelector('[data-editor-type]').options].map(option=>option.value);
+   return [el.dataset.editor,{types,next:2,records:[{id:1,type:types[0],status:stages[0],archived:false}],pending:null}];
+ }));
  const history=[];
  const element=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
  const renderHistory=()=>{
@@ -70,14 +70,14 @@
    model.pending={action,id};
    const controls=editor.querySelector('[data-editor-controls]'),type=editor.querySelector('[data-editor-type]'),status=editor.querySelector('[data-editor-status]');
    type.disabled=status.disabled=action==='archive';
-   type.value=record?.type??types[0];status.value=record?.status??stages[0];
+   type.value=record?.type??model.types[0];status.value=record?.status??stages[0];
    editor.querySelector('[data-editor-note]').textContent=action==='archive'?'Confirmar arquivamento fictício? O item ficará no histórico, sem exclusão.':action==='edit'?'Escolha a revisão fictícia do item.':'Selecione um item fictício para cadastrar.';
    controls.hidden=false;
  }
  function confirm(editor,model){
    const p=model.pending;if(!p)return;
    const type=editor.querySelector('[data-editor-type]').value,status=editor.querySelector('[data-editor-status]').value;
-   if(!types.includes(type)||!stages.includes(status))return;
+   if(!model.types.includes(type)||!stages.includes(status))return;
    let record=model.records.find(row=>row.id===p.id),verb='',before=record?record.type+' / '+record.status:'';
    if(p.action==='create'){
      if(model.records.length>=20)return;
