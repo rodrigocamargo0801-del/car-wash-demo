@@ -1,0 +1,8 @@
+CAR WASH — RELATÓRIO DE EXEMPLO FICTÍCIO
+
+Objetivo: demonstrar consulta e download de relatórios.
+Responsável: Equipe de exemplo.
+Situação: Revisão simulada.
+Conteúdo: Exemplo de acompanhamento de uma atividade. Nenhum dado real, documento interno ou decisão efetiva está incluído.
+
+DEMONSTRAÇÃO — dados fictícios; login e gravação real pendentes.
