@@ -105,3 +105,52 @@
  });
  document.getElementById('demo-print').addEventListener('click',()=>window.print());
 })();
+
+// Dedicated fictional workflows. No service or storage; reload resets all state.
+(() => {
+ const $=id=>document.getElementById(id);
+ const option=(value,text)=>{const node=document.createElement('option');node.value=String(value);node.textContent=text;return node};
+ const list=(id,items)=>$(id).replaceChildren(...items.map(text=>{const node=document.createElement('li');node.textContent=text;return node}));
+ const set=(id,text)=>$(id).textContent=text;
+ const on=(id,handler)=>$(id).addEventListener('click',handler);
+ const departments=['Gestão geral','Financeiro','Contabilidade','Jurídico','Conformidade','Marketing','Publicidade e propaganda','Vendas','Operações e tecnologia','Agentes'];
+ const reports=departments.map(area=>({area,versions:[],events:[]}));
+ const current=()=>reports[Number($('report-area').value)];
+ const selected=()=>current().versions[Number($('report-version').value)-1];
+ function showReport(latest=true){
+   const r=current(),previous=$('report-version').value;
+   $('report-version').replaceChildren(...r.versions.map((v,i)=>option(i+1,'Versão '+(i+1)+' · '+v.status)));
+   $('report-version').value=latest?String(r.versions.length):previous;
+   const v=selected();
+   set('report-content',v?v.body+' · '+v.status:'Nenhum relatório cadastrado nesta simulação.');
+   $('report-create').disabled=r.versions.length>0;
+   $('report-revise').disabled=!v||r.versions.length>=8;
+   $('report-approve').disabled=!v||v!==r.versions.at(-1)||v.status==='Aprovado';
+   $('report-download').disabled=!v;
+   list('report-history',r.events);
+ }
+ $('report-area').replaceChildren(...departments.map((area,i)=>option(i,area)));
+ $('report-area').value='0';
+ $('report-area').addEventListener('change',()=>{set('report-message','');showReport()});
+ $('report-version').addEventListener('change',()=>showReport(false));
+ function addReport(create){
+   const r=current();if(create?r.versions.length>0:(!r.versions.length||r.versions.length>=8))return;
+   const n=r.versions.length+1;
+   r.versions.push({body:'DEMONSTRAÇÃO — '+r.area+' — versão '+n+' — '+(n===1?'Entrega de exemplo para conferência.':'Revisão fictícia '+n+' do acompanhamento da área.'),status:'Em revisão'});
+   r.events.push('Versão '+n+' '+(create?'cadastrada':'revisada')+' (fictícia)');showReport();set('report-message','Versão registrada somente na memória da página.');
+ }
+ on('report-create',()=>addReport(true));on('report-revise',()=>addReport(false));
+ on('report-approve',()=>{const r=current(),v=selected();if(!v||v!==r.versions.at(-1)||v.status==='Aprovado')return;v.status='Aprovado';r.events.push('Versão '+r.versions.length+' aprovada (fictícia)');showReport();set('report-message','Aprovação somente demonstrativa.');});
+ on('report-download',()=>{const v=selected();if(!v)return;const id=$('report-version').value,area=$('report-area').value;const url=URL.createObjectURL(new Blob([v.body+'\nStatus: '+v.status+'\nSomente dados fictícios.\n'],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='car-wash-demo-area-'+area+'-v'+id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);set('report-message','Arquivo de exemplo gerado localmente.');});
+ showReport();
+ const units=Array.from({length:10},(_,i)=>({name:'Unidade Demo '+String(i+1).padStart(2,'0'),status:i<8?'Ativa':'Em implantação'})),unitEvents=[];
+ $('unit-select').replaceChildren(...units.map((u,i)=>option(i,u.name)));$('unit-select').value='0';
+ function showUnit(){const u=units[Number($('unit-select').value)];set('unit-state',u.name+' · '+u.status+' (fictícia)');$('unit-suspend').disabled=u.status==='Suspensa';$('unit-reactivate').disabled=u.status!=='Suspensa';list('unit-history',unitEvents);}
+ function unitChange(suspend){const u=units[Number($('unit-select').value)];if(suspend?u.status==='Suspensa':u.status!=='Suspensa')return;if(!confirm('Confirmar alteração somente demonstrativa?'))return;const before=u.status;if(suspend){u.prior=before;u.status='Suspensa'}else{u.status=u.prior;delete u.prior}unitEvents.push(u.name+': '+before+' → '+u.status+' (fictícia)');showUnit();set('unit-message','Situação demonstrativa atualizada. Nenhum acesso real alterado.')}
+ $('unit-select').addEventListener('change',showUnit);on('unit-suspend',()=>unitChange(true));on('unit-reactivate',()=>unitChange(false));showUnit();
+ const accounts=[{type:'A receber',amount:'200',archived:false},{type:'A receber',amount:'200',archived:false},{type:'A pagar',amount:'100',archived:false}],accountEvents=[];
+ const account=()=>accounts[Number($('account-select').value)];
+ function showAccount(index=Number($('account-select').value)||0){$('account-select').replaceChildren(...accounts.map((a,i)=>option(i,'Conta Demo '+String(i+1).padStart(2,'0')+(a.archived?' · Arquivada':''))));$('account-select').value=String(index);const a=account();$('account-type').value=a.type;$('account-amount').value=a.amount;set('account-state',a.type+' · R$ '+a.amount+',00 · '+(a.archived?'Arquivada':'Aberta')+' (fictícia)');$('account-edit').disabled=$('account-archive').disabled=a.archived;$('account-create').disabled=accounts.length>=20;list('account-history',accountEvents)}
+ function accountChange(action){const a=account(),type=$('account-type').value,amount=$('account-amount').value;if(!['A receber','A pagar'].includes(type)||!['100','200','300'].includes(amount))return;if(action==='create'?accounts.length>=20:a.archived)return;if(!confirm('Confirmar registro somente demonstrativo?'))return;let i=Number($('account-select').value);const before=a.type+' R$ '+a.amount;if(action==='create'){accounts.push({type,amount,archived:false});i=accounts.length-1}else if(action==='edit'){a.type=type;a.amount=amount}else a.archived=true;accountEvents.push('Conta Demo '+String(i+1).padStart(2,'0')+' · '+(action==='create'?type+' R$ '+amount+' cadastrada':before+' → '+(action==='archive'?'Arquivada':type+' R$ '+amount))+' (fictícia)');showAccount(i);set('account-message','Ação somente na memória desta página.');}
+ $('account-select').addEventListener('change',()=>showAccount());on('account-create',()=>accountChange('create'));on('account-edit',()=>accountChange('edit'));on('account-archive',()=>accountChange('archive'));showAccount();
+})();
